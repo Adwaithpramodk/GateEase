@@ -82,9 +82,9 @@ class classstable(models.Model):
         if not self.admission_year:
             return None
         
-        from datetime import datetime as _datetime
-        current_year = datetime.now().year
-        current_month = datetime.now().month
+        today = timezone.localdate()
+        current_year = today.year
+        current_month = today.month
         if current_month >= 6:
             academic_year = current_year
         else:

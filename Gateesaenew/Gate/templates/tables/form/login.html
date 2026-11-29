@@ -4,6 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    {% block page_metadata %}
     <meta name="google-site-verification" content="h7Vp9V-8MRWJvnikbjE9mI_Z2WErDpzISBpoW2ylOTE">
     <title>GateEase - Marymatha College</title>
     <meta name="description" content="GateEase is the official digital exit pass and campus security management system for Marymatha College.">
@@ -12,6 +13,7 @@
     <meta property="og:title" content="GateEase - Marymatha College">
     <meta property="og:description" content="Official digital exit pass system for Marymatha College.">
     <link rel="manifest" href="{% url 'manifest.json' %}">
+    {% endblock %}
     <link rel="icon" type="image/png" href="{% static 'favicon.png' %}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -162,10 +164,11 @@
             .flow-step { min-height: auto; }
             .login-card { padding: 26px 22px; }
         }
+        {% block page_styles %}{% endblock %}
     </style>
 </head>
 <body>
-    {% include 'partials/messages.html' %}
+    {% block page_messages %}{% include 'partials/messages.html' %}{% endblock %}
     <header class="site-header">
         <a href="{% url 'landing' %}" class="brand" aria-label="GateEase home">
             <span class="brand-name">Gate<span>Ease</span></span>
@@ -176,6 +179,7 @@
     </header>
 
     <main class="page">
+        {% block page_content %}
         <section class="welcome" aria-labelledby="welcome-title">
             <!-- <p class="eyebrow"><span class="dot" aria-hidden="true"></span> Campus access platform</p> -->
             <h1 id="welcome-title">Everything at the gate, <span class="accent">in one place.</span></h1>
@@ -237,6 +241,7 @@
             </section>
             <p class="card-credit">Designed and developed by IT Club MMC</p>
         </div>
+        {% endblock %}
     </main>
 
     <footer class="site-footer">
@@ -245,6 +250,7 @@
         <!-- <span class="system-status"><span class="status-dot" aria-hidden="true"></span>System operational</span> -->
     </footer>
 
+    {% block page_scripts %}
     <script>
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => navigator.serviceWorker.register("{% url 'sw.js' %}").catch(error => {
@@ -269,5 +275,6 @@
         });
         passwordInput.addEventListener('blur', () => capsWarning.style.display = 'none');
     </script>
+    {% endblock %}
 </body>
 </html>

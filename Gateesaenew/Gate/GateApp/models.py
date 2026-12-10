@@ -26,6 +26,14 @@ def compress_image(image, quality=70, max_size=(800, 800)):
 
 
 
+class StudentAccountDeletionRequest(models.Model):
+    name = models.CharField(max_length=100)
+    email = models.EmailField(max_length=100)
+    pending_email = models.EmailField(max_length=100, null=True, unique=True, editable=False)
+    submitted_at = models.DateTimeField(auto_now_add=True)
+    resolved_at = models.DateTimeField(null=True, blank=True)
+
+
 class RateLimitCounter(models.Model):
     key = models.CharField(max_length=255, unique=True)
     count = models.PositiveIntegerField(default=0)

@@ -149,6 +149,14 @@ class AddClassForm(ModelForm):
         return year
 
 
+class StudentAccountDeletionForm(forms.Form):
+    name = forms.CharField(max_length=100, label='Full name')
+    email = forms.EmailField(max_length=100, label='GateEase account email')
+
+    def clean_email(self):
+        return self.cleaned_data['email'].lower()
+
+
 class EditStudentForm(ModelForm):
     class Meta:
         model = studenttable

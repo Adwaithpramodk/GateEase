@@ -693,6 +693,61 @@ def delete_admin_record(request, record, destination):
     return redirect(destination)
 
 
+class RequestStudentAccountDeletion(View):
+    template_name = 'tables/form/request_account_deletion.html'
+
+    def get(self, request):
+        return render(request, self.template_name, {
+            'form': StudentAccountDeletionForm(),
+            'submitted': request.session.pop('deletion_request_submitted', False),
+        })
+
+    def post(self, request):
+        form = StudentAccountDeletionForm(request.POST)
+        if not consume_rate_limit(f'account-deletion:{client_ip(request)}', 5, 900):
+            form.add_error(None, 'Too many requests. Please try again in 15 minutes.')
+            return render(request, self.template_name, {'form': form}, status=429)
+        if not form.is_valid():
+            return render(request, self.template_name, {'form': form}, status=400)
+        email = form.cleaned_data['email']
+        if not studenttable.objects.filter(
+            LOGINID__username__iexact=email,
+            LOGINID__usertype__in=('Student', 'pending', 'Rejected'),
+        ).exists():
+            form.add_error('email', 'Enter the email address registered to your GateEase student account.')
+            return render(request, self.template_name, {'form': form}, status=400)
+        StudentAccountDeletionRequest.objects.get_or_create(
+            pending_email=email,
+            defaults={'email': email, 'name': form.cleaned_data['name']},
+        )
+        request.session['deletion_request_submitted'] = True
+        return redirect('request_account_deletion')
+
+
+class ManageAccountDeletionRequests(AdminRequiredMixin, View):
+    def get(self, request):
+        show_resolved = request.GET.get('status') == 'resolved'
+        records = StudentAccountDeletionRequest.objects.filter(
+            resolved_at__isnull=not show_resolved,
+        ).order_by('-submitted_at', '-id')
+        page = Paginator(records, 25).get_page(request.GET.get('page'))
+        return render(request, 'tables/form/account_deletion_requests.html', {
+            'page': page,
+            'queue_status': 'resolved' if show_resolved else 'pending',
+        })
+
+    def post(self, request):
+        request_id = request.POST.get('request_id', '')
+        if not (request_id.isascii() and request_id.isdigit() and len(request_id) <= 18):
+            return HttpResponse('Invalid request.', status=400)
+        updated = StudentAccountDeletionRequest.objects.filter(
+            pk=int(request_id), resolved_at__isnull=True,
+        ).update(resolved_at=timezone.now(), pending_email=None)
+        if updated:
+            security_log.info('account_deletion_request_closed actor=%s request=%s', request.jwt_user_id, request_id)
+        return redirect('account_deletion_requests')
+
+
 class DeleteStudent(AdminRequiredMixin, View):
     def post(self, request, id):
         student = get_object_or_404(studenttable, id=id)

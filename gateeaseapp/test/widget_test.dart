@@ -25,6 +25,15 @@ void main() {
     SharedPreferences.setMockInitialValues({'lid': 12, 'usertype': 'Student'});
   });
 
+  test('clears malformed secure session data instead of throwing', () async {
+    FlutterSecureStorage.setMockInitialValues({'gateease.session': '{broken'});
+    expect(await restoreSession(), isFalse);
+    expect(
+      await const FlutterSecureStorage().read(key: 'gateease.session'),
+      isNull,
+    );
+  });
+
   test('retains a session whose access token needs renewal', () async {
     final now = DateTime.now();
     await saveSession(
@@ -76,6 +85,59 @@ void main() {
     expect(find.byType(TextFormField), findsNWidgets(2));
     expect(tester.takeException(), isNull);
   });
+
+  for (final (role, message) in [
+    ('pending', 'Waiting for verification'),
+    ('Rejected', 'Verification was declined'),
+    ('admin', 'Administrator accounts sign in on the GateEase website.'),
+  ]) {
+    testWidgets('login handles the $role role without saving a session', (
+      tester,
+    ) async {
+      final server = InterceptorsWrapper(
+        onRequest: (request, handler) {
+          final response = Response<Map<String, dynamic>>(
+            requestOptions: request,
+            statusCode: role == 'admin' ? 200 : 403,
+            data: {
+              'usertype': role,
+              if (role == 'admin') ...{
+                'login_id': 9,
+                'access': 'sample-access',
+                'refresh': 'sample-refresh',
+              },
+            },
+          );
+          if (role == 'admin') {
+            handler.resolve(response);
+          } else {
+            handler.reject(
+              DioException(
+                requestOptions: request,
+                response: response,
+                type: DioExceptionType.badResponse,
+              ),
+            );
+          }
+        },
+      );
+      dio.interceptors.insert(0, server);
+      addTearDown(() => dio.interceptors.remove(server));
+      await tester.pumpWidget(const MaterialApp(home: LoginPage()));
+      final fields = find.byType(TextFormField);
+      await tester.enterText(fields.first, 'fixture@example.test');
+      await tester.enterText(fields.last, 'sample-password');
+      final signIn = find.widgetWithText(ElevatedButton, 'Sign In');
+      await tester.ensureVisible(signIn);
+      await tester.tap(signIn);
+      await tester.pumpAndSettle();
+      expect(find.text(message), findsOneWidget);
+      expect(
+        await const FlutterSecureStorage().read(key: 'gateease.session'),
+        isNull,
+      );
+    });
+  }
 
   testWidgets('account deletion link is reachable at large text size', (
     tester,

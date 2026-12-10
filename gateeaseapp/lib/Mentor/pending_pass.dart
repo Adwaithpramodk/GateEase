@@ -1,3 +1,4 @@
+import 'package:gateeaseapp/Mentor/mentor_ui.dart';
 import 'dart:async';
 import 'package:gateeaseapp/pass_approval.dart';
 import 'package:flutter/material.dart';
@@ -84,9 +85,9 @@ class _PendingPassPageState extends State<PendingPassPage> {
 
       if (response.statusCode == 200) {
         if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Pass Approved')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('Pass Approved')));
         await getDetails();
       }
     } catch (e) {
@@ -95,9 +96,9 @@ class _PendingPassPageState extends State<PendingPassPage> {
       final message = e is DioException && e.response?.data is Map
           ? (e.response?.data['error']?.toString() ?? 'Unable to approve pass')
           : 'Unable to approve pass';
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(message)),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(message)));
     } finally {
       if (mounted) setState(() => _processingPasses.remove(passId));
     }
@@ -120,9 +121,9 @@ class _PendingPassPageState extends State<PendingPassPage> {
 
       if (response.statusCode == 200) {
         if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Pass Rejected')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('Pass Rejected')));
         await getDetails();
       }
     } catch (e) {
@@ -131,9 +132,9 @@ class _PendingPassPageState extends State<PendingPassPage> {
       final message = e is DioException && e.response?.data is Map
           ? (e.response?.data['error']?.toString() ?? 'Unable to reject pass')
           : 'Unable to reject pass';
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(message)),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(message)));
     } finally {
       if (mounted) setState(() => _processingPasses.remove(passId));
     }
@@ -211,10 +212,7 @@ class _PendingPassPageState extends State<PendingPassPage> {
                     IconButton(
                       tooltip: 'Close',
                       onPressed: () {
-                        Navigator.of(
-                          dialogContext,
-                          rootNavigator: true,
-                        ).pop();
+                        Navigator.of(dialogContext, rootNavigator: true).pop();
                       },
                       icon: const Icon(
                         Icons.close_rounded,
@@ -250,13 +248,11 @@ class _PendingPassPageState extends State<PendingPassPage> {
                     contentPadding: const EdgeInsets.all(15),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(14),
-                      borderSide:
-                          const BorderSide(color: Color(0xFFE8E6F2)),
+                      borderSide: const BorderSide(color: Color(0xFFE8E6F2)),
                     ),
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(14),
-                      borderSide:
-                          const BorderSide(color: Color(0xFFE8E6F2)),
+                      borderSide: const BorderSide(color: Color(0xFFE8E6F2)),
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(14),
@@ -280,9 +276,7 @@ class _PendingPassPageState extends State<PendingPassPage> {
                         },
                         style: OutlinedButton.styleFrom(
                           foregroundColor: AppTheme.textSecondary,
-                          side: const BorderSide(
-                            color: Color(0xFFE5E2EF),
-                          ),
+                          side: const BorderSide(color: Color(0xFFE5E2EF)),
                           minimumSize: const Size(0, 47),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(13),
@@ -345,24 +339,7 @@ class _PendingPassPageState extends State<PendingPassPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFFF7F6FC),
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        surfaceTintColor: Colors.white,
-        elevation: 0,
-        leading: IconButton(
-          onPressed: () => Navigator.pop(context),
-          icon: const Icon(Icons.arrow_back_rounded,
-              color: AppTheme.textPrimary),
-        ),
-        title: const Text(
-          'Pass Requests',
-          style: TextStyle(
-            color: AppTheme.textPrimary,
-            fontSize: 19,
-            fontWeight: FontWeight.w800,
-          ),
-        ),
-      ),
+      appBar: mentorAppBar('Pending passes'),
       body: isLoading
           ? const Center(
               child: CircularProgressIndicator(color: AppTheme.primary),
@@ -376,6 +353,13 @@ class _PendingPassPageState extends State<PendingPassPage> {
                       physics: const AlwaysScrollableScrollPhysics(),
                       padding: const EdgeInsets.fromLTRB(18, 18, 18, 28),
                       children: [
+                        MentorOverview(
+                          icon: Icons.pending_actions_outlined,
+                          title: '${pendingPasses.length} awaiting review',
+                          description:
+                              'Check the requested exit time and reason before recording a decision.',
+                        ),
+                        const SizedBox(height: 16),
                         ...pendingPasses.map(_passCard),
                       ],
                     ),
@@ -385,8 +369,7 @@ class _PendingPassPageState extends State<PendingPassPage> {
 
   Widget _passCard(dynamic pass) {
     final int? passId = int.tryParse(pass['id']?.toString() ?? '');
-    final bool busy =
-        passId != null && _processingPasses.contains(passId);
+    final bool busy = passId != null && _processingPasses.contains(passId);
     final String name = pass['name']?.toString().trim().isNotEmpty == true
         ? pass['name'].toString()
         : 'Student Name';
@@ -421,8 +404,11 @@ class _PendingPassPageState extends State<PendingPassPage> {
                     color: const Color(0xFFEFEAFE),
                     borderRadius: BorderRadius.circular(14),
                   ),
-                  child: const Icon(Icons.person_rounded,
-                      color: AppTheme.primary, size: 23),
+                  child: const Icon(
+                    Icons.person_rounded,
+                    color: AppTheme.primary,
+                    size: 23,
+                  ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -453,8 +439,10 @@ class _PendingPassPageState extends State<PendingPassPage> {
                   ),
                 ),
                 Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 6,
+                  ),
                   decoration: BoxDecoration(
                     color: const Color(0xFFFFF4E5),
                     borderRadius: BorderRadius.circular(30),
@@ -462,8 +450,11 @@ class _PendingPassPageState extends State<PendingPassPage> {
                   child: const Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(Icons.schedule_rounded,
-                          color: Color(0xFFD98724), size: 13),
+                      Icon(
+                        Icons.schedule_rounded,
+                        color: Color(0xFFD98724),
+                        size: 13,
+                      ),
                       SizedBox(width: 5),
                       Text(
                         'Pending',
@@ -484,11 +475,17 @@ class _PendingPassPageState extends State<PendingPassPage> {
             padding: const EdgeInsets.fromLTRB(17, 15, 17, 16),
             child: Column(
               children: [
-                _detailRow(Icons.notes_rounded, 'REASON',
-                    reason.isEmpty ? 'Not provided' : reason),
+                _detailRow(
+                  Icons.notes_rounded,
+                  'REASON',
+                  reason.isEmpty ? 'Not provided' : reason,
+                ),
                 const SizedBox(height: 14),
-                _detailRow(Icons.access_time_rounded, 'EXPECTED EXIT',
-                    time.isEmpty ? 'Not provided' : time),
+                _detailRow(
+                  Icons.access_time_rounded,
+                  'EXPECTED EXIT',
+                  time.isEmpty ? 'Not provided' : time,
+                ),
                 const SizedBox(height: 18),
                 Row(
                   children: [
@@ -604,8 +601,11 @@ class _PendingPassPageState extends State<PendingPassPage> {
               color: Color(0xFFEFEAFE),
               shape: BoxShape.circle,
             ),
-            child: const Icon(Icons.task_alt_rounded,
-                size: 43, color: AppTheme.primary),
+            child: const Icon(
+              Icons.task_alt_rounded,
+              size: 43,
+              color: AppTheme.primary,
+            ),
           ),
         ),
         const SizedBox(height: 22),

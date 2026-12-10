@@ -1,3 +1,4 @@
+import 'package:gateeaseapp/Mentor/mentor_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:intl/intl.dart';
@@ -15,15 +16,15 @@ class ReportPage extends StatefulWidget {
 }
 
 class _ReportPageState extends State<ReportPage> {
-  List<dynamic> allPasses = [];
   List<dynamic> filteredPasses = [];
   List<String> classes = ['All'];
-  
+
   bool isLoading = true;
   String searchQuery = '';
   String selectedClass = 'All';
   DateTime? selectedDate;
-  
+  int _reportRequest = 0;
+
   final TextEditingController searchController = TextEditingController();
 
   @override
@@ -34,6 +35,7 @@ class _ReportPageState extends State<ReportPage> {
 
   Future<void> fetchExitReport() async {
     if (!mounted) return;
+    final request = ++_reportRequest;
     setState(() => isLoading = true);
 
     try {
@@ -44,7 +46,9 @@ class _ReportPageState extends State<ReportPage> {
       }
 
       if (lid == null) {
-        if (mounted) setState(() => isLoading = false);
+        if (mounted && request == _reportRequest) {
+          setState(() => isLoading = false);
+        }
         return;
       }
 
@@ -64,12 +68,13 @@ class _ReportPageState extends State<ReportPage> {
 
       if (response.statusCode == 200) {
         final data = response.data;
-        if (mounted) {
+        if (mounted && request == _reportRequest) {
           setState(() {
-            allPasses = data['passes'] ?? [];
-            filteredPasses = allPasses;
-            
-            List<String> incomingClasses = List<String>.from(data['classes'] ?? []);
+            filteredPasses = data['passes'] ?? [];
+
+            List<String> incomingClasses = List<String>.from(
+              data['classes'] ?? [],
+            );
             classes = ['All', ...incomingClasses];
             isLoading = false;
           });
@@ -77,11 +82,11 @@ class _ReportPageState extends State<ReportPage> {
       }
     } catch (e) {
       debugPrint('Error fetching report: $e');
-      if (mounted) {
+      if (mounted && request == _reportRequest) {
         setState(() => isLoading = false);
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Failed to load records')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('Failed to load records')));
       }
     }
   }
@@ -103,24 +108,8 @@ class _ReportPageState extends State<ReportPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFFF7F6FC),
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        surfaceTintColor: Colors.white,
-        elevation: 0,
-        centerTitle: false,
-        leading: IconButton(
-          onPressed: () => Navigator.pop(context),
-          icon: const Icon(Icons.arrow_back_rounded,
-              color: AppTheme.textPrimary),
-        ),
-        title: const Text(
-          'Exit Report',
-          style: TextStyle(
-            color: AppTheme.textPrimary,
-            fontSize: 19,
-            fontWeight: FontWeight.w800,
-          ),
-        ),
+      appBar: mentorAppBar(
+        'Pass reports',
         actions: [
           Padding(
             padding: const EdgeInsets.only(right: 14),
@@ -136,8 +125,11 @@ class _ReportPageState extends State<ReportPage> {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(Icons.picture_as_pdf_rounded,
-                            color: AppTheme.primary, size: 18),
+                        Icon(
+                          Icons.picture_as_pdf_rounded,
+                          color: AppTheme.primary,
+                          size: 18,
+                        ),
                         SizedBox(width: 7),
                         Text(
                           'Export PDF',
@@ -158,126 +150,124 @@ class _ReportPageState extends State<ReportPage> {
       ),
       body: Column(
         children: [
-          Container(
-            width: double.infinity,
-            color: Colors.white,
-            padding: const EdgeInsets.fromLTRB(18, 8, 18, 18),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  'Find report records',
-                  style: TextStyle(
-                    color: AppTheme.textPrimary,
-                    fontSize: 15,
-                    fontWeight: FontWeight.w800,
+          Padding(
+            padding: const EdgeInsets.fromLTRB(18, 14, 18, 0),
+            child: MentorPanel(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Filter exit records',
+                    style: TextStyle(
+                      color: AppTheme.textPrimary,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w800,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 12),
-                TextField(
-                  controller: searchController,
-                  textInputAction: TextInputAction.search,
-                  onSubmitted: (_) => _applyFilters(),
-                  decoration: InputDecoration(
-                    hintText: 'Search by student name...',
-                    hintStyle: const TextStyle(
-                      color: Color(0xFF9996AC),
-                      fontSize: 13,
-                    ),
-                    prefixIcon: const Icon(
-                      Icons.search_rounded,
-                      color: AppTheme.primary,
-                    ),
-                    suffixIcon: searchController.text.isEmpty
-                        ? null
-                        : IconButton(
-                            tooltip: 'Clear search text',
-                            onPressed: () {
-                              searchController.clear();
-                              _applyFilters();
-                            },
-                            icon: const Icon(Icons.close_rounded, size: 19),
-                          ),
-                    filled: true,
-                    fillColor: const Color(0xFFF7F6FC),
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 15,
-                      vertical: 14,
-                    ),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(14),
-                      borderSide:
-                          const BorderSide(color: Color(0xFFE8E6F2)),
-                    ),
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(14),
-                      borderSide:
-                          const BorderSide(color: Color(0xFFE8E6F2)),
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(14),
-                      borderSide: const BorderSide(
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: searchController,
+                    textInputAction: TextInputAction.search,
+                    onSubmitted: (_) => _applyFilters(),
+                    decoration: InputDecoration(
+                      hintText: 'Search by student name...',
+                      hintStyle: const TextStyle(
+                        color: Color(0xFF9996AC),
+                        fontSize: 13,
+                      ),
+                      prefixIcon: const Icon(
+                        Icons.search_rounded,
                         color: AppTheme.primary,
-                        width: 1.4,
+                      ),
+                      suffixIcon: searchController.text.isEmpty
+                          ? null
+                          : IconButton(
+                              tooltip: 'Clear search text',
+                              onPressed: () {
+                                searchController.clear();
+                                _applyFilters();
+                              },
+                              icon: const Icon(Icons.close_rounded, size: 19),
+                            ),
+                      filled: true,
+                      fillColor: const Color(0xFFF7F6FC),
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 15,
+                        vertical: 14,
+                      ),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(14),
+                        borderSide: const BorderSide(color: Color(0xFFE8E6F2)),
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(14),
+                        borderSide: const BorderSide(color: Color(0xFFE8E6F2)),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(14),
+                        borderSide: const BorderSide(
+                          color: AppTheme.primary,
+                          width: 1.4,
+                        ),
                       ),
                     ),
                   ),
-                ),
-                const SizedBox(height: 11),
-                Row(
-                  children: [
-                    Expanded(
-                      child: _buildClassDropdown(),
+                  const SizedBox(height: 11),
+                  Row(
+                    children: [
+                      Expanded(child: _buildClassDropdown()),
+                      const SizedBox(width: 9),
+                      _buildDateButton(),
+                    ],
+                  ),
+                  if (selectedDate != null ||
+                      selectedClass != 'All' ||
+                      searchQuery.isNotEmpty) ...[
+                    const SizedBox(height: 10),
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: TextButton.icon(
+                        onPressed: () {
+                          searchController.clear();
+                          setState(() {
+                            searchQuery = '';
+                            selectedClass = 'All';
+                            selectedDate = null;
+                          });
+                          fetchExitReport();
+                        },
+                        icon: const Icon(
+                          Icons.filter_alt_off_rounded,
+                          size: 17,
+                        ),
+                        label: const Text('Clear all filters'),
+                        style: TextButton.styleFrom(
+                          foregroundColor: AppTheme.primary,
+                          padding: EdgeInsets.zero,
+                          visualDensity: VisualDensity.compact,
+                        ),
+                      ),
                     ),
-                    const SizedBox(width: 9),
-                    _buildDateButton(),
                   ],
-                ),
-                if (selectedDate != null || selectedClass != 'All' ||
-                    searchQuery.isNotEmpty) ...[
-                  const SizedBox(height: 10),
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: TextButton.icon(
-                      onPressed: () {
-                        searchController.clear();
-                        setState(() {
-                          searchQuery = '';
-                          selectedClass = 'All';
-                          selectedDate = null;
-                        });
-                        fetchExitReport();
-                      },
-                      icon: const Icon(Icons.filter_alt_off_rounded, size: 17),
-                      label: const Text('Clear all filters'),
-                      style: TextButton.styleFrom(
-                        foregroundColor: AppTheme.primary,
-                        padding: EdgeInsets.zero,
-                        visualDensity: VisualDensity.compact,
-                      ),
-                    ),
-                  ),
                 ],
-              ],
+              ),
             ),
           ),
           Expanded(
             child: isLoading
                 ? const Center(
-                    child: CircularProgressIndicator(
-                      color: AppTheme.primary,
-                    ),
+                    child: CircularProgressIndicator(color: AppTheme.primary),
                   )
                 : filteredPasses.isEmpty
-                    ? _buildEmptyReportState()
-                    : ListView.builder(
-                        padding: const EdgeInsets.fromLTRB(18, 17, 18, 24),
-                        itemCount: filteredPasses.length,
-                        itemBuilder: (context, index) {
-                          final pass = filteredPasses[index];
-                          return _buildPassCard(pass);
-                        },
-                      ),
+                ? _buildEmptyReportState()
+                : ListView.builder(
+                    padding: const EdgeInsets.fromLTRB(18, 17, 18, 24),
+                    itemCount: filteredPasses.length,
+                    itemBuilder: (context, index) {
+                      final pass = filteredPasses[index];
+                      return _buildPassCard(pass);
+                    },
+                  ),
           ),
         ],
       ),
@@ -301,7 +291,7 @@ class _ReportPageState extends State<ReportPage> {
             Icons.keyboard_arrow_down_rounded,
             color: AppTheme.primary,
           ),
-          style: const TextStyle(
+          style: Theme.of(context).textTheme.bodySmall?.copyWith(
             color: AppTheme.textPrimary,
             fontSize: 12,
             fontWeight: FontWeight.w600,
@@ -436,10 +426,7 @@ class _ReportPageState extends State<ReportPage> {
         const Center(
           child: Text(
             'Try changing your search or filters.',
-            style: TextStyle(
-              color: AppTheme.textSecondary,
-              fontSize: 12,
-            ),
+            style: TextStyle(color: AppTheme.textSecondary, fontSize: 12),
           ),
         ),
       ],
@@ -477,10 +464,20 @@ class _ReportPageState extends State<ReportPage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(pass['student_name'] ?? 'Unknown',
-                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-                      Text('${pass['class']} • ${pass['department']}',
-                        style: TextStyle(color: Colors.grey.shade600, fontSize: 13)),
+                      Text(
+                        pass['student_name'] ?? 'Unknown',
+                        style: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 16,
+                        ),
+                      ),
+                      Text(
+                        '${pass['class']} • ${pass['department']}',
+                        style: TextStyle(
+                          color: Colors.grey.shade600,
+                          fontSize: 13,
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -508,9 +505,21 @@ class _ReportPageState extends State<ReportPage> {
   Widget _buildStatusBadge(String? status) {
     final isExited = status == 'scanned' || status == 'approved';
     final isRejected = status == 'rejected';
-    final label = isExited ? 'EXITED' : isRejected ? 'REJECTED' : 'PENDING';
-    final color = isExited ? AppTheme.success : isRejected ? AppTheme.error : AppTheme.warning;
-    final background = isExited ? AppTheme.successLight : isRejected ? AppTheme.errorLight : AppTheme.warningLight;
+    final label = isExited
+        ? 'EXITED'
+        : isRejected
+        ? 'REJECTED'
+        : 'PENDING';
+    final color = isExited
+        ? AppTheme.success
+        : isRejected
+        ? AppTheme.error
+        : AppTheme.warning;
+    final background = isExited
+        ? AppTheme.successLight
+        : isRejected
+        ? AppTheme.errorLight
+        : AppTheme.warningLight;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
@@ -594,8 +603,7 @@ class _ReportPageState extends State<ReportPage> {
                 children: [
                   Expanded(
                     child: OutlinedButton(
-                      onPressed: () =>
-                          Navigator.of(dialogContext).pop(),
+                      onPressed: () => Navigator.of(dialogContext).pop(),
                       style: OutlinedButton.styleFrom(
                         foregroundColor: AppTheme.textSecondary,
                         minimumSize: const Size(0, 46),
@@ -639,9 +647,11 @@ class _ReportPageState extends State<ReportPage> {
   Future<void> _generatePDF() async {
     try {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Generating PDF...')));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Generating PDF...')));
       final pdf = pw.Document();
-      
+
       pdf.addPage(
         pw.MultiPage(
           build: (context) => [
@@ -651,13 +661,15 @@ class _ReportPageState extends State<ReportPage> {
               context: context,
               data: [
                 ['Student', 'Class', 'Date', 'Time', 'Status'],
-                ...filteredPasses.map((p) => [
-                  p['student_name'] ?? '-',
-                  p['class'] ?? '-',
-                  p['date'] ?? '-',
-                  p['time'] ?? '-',
-                  p['security_status']?.toString().toUpperCase() ?? 'PENDING'
-                ])
+                ...filteredPasses.map(
+                  (p) => [
+                    p['student_name'] ?? '-',
+                    p['class'] ?? '-',
+                    p['date'] ?? '-',
+                    p['time'] ?? '-',
+                    p['security_status']?.toString().toUpperCase() ?? 'PENDING',
+                  ],
+                ),
               ],
             ),
           ],
@@ -667,7 +679,9 @@ class _ReportPageState extends State<ReportPage> {
       await Printing.layoutPdf(onLayout: (format) => pdf.save());
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Export failed: $e')));
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Export failed: $e')));
       }
     }
   }

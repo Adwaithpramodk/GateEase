@@ -1,3 +1,4 @@
+import 'package:gateeaseapp/Mentor/mentor_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:gateeaseapp/login.dart';
 import 'package:gateeaseapp/api_config.dart';
@@ -57,17 +58,12 @@ class _GroupPassPageState extends State<GroupPassPage> {
           }
         }
 
-        debugPrint('GroupPass StudentListAPI response: $body');
-        debugPrint('GroupPass class groups loaded: ${groups.length}');
-
         setState(() {
           classGroups = groups;
           isLoading = false;
         });
       } else {
-        debugPrint(
-          'StudentListAPI returned status: ${response.statusCode}',
-        );
+        debugPrint('StudentListAPI returned status: ${response.statusCode}');
         setState(() => isLoading = false);
       }
     } catch (e) {
@@ -153,132 +149,67 @@ class _GroupPassPageState extends State<GroupPassPage> {
   Widget build(BuildContext context) {
     final totalStudents = classGroups.fold<int>(
       0,
-      (total, group) =>
-          total + ((group['students'] as List?)?.length ?? 0),
+      (total, group) => total + ((group['students'] as List?)?.length ?? 0),
     );
 
     return Scaffold(
       backgroundColor: const Color(0xFFF7F6FC),
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        surfaceTintColor: Colors.white,
-        elevation: 0,
-        centerTitle: false,
-        leading: IconButton(
-          onPressed: () => Navigator.pop(context),
-          icon: const Icon(
-            Icons.arrow_back_rounded,
-            color: AppTheme.textPrimary,
-          ),
-        ),
-        title: const Text(
-          'Group Pass',
-          style: TextStyle(
-            color: AppTheme.textPrimary,
-            fontSize: 19,
-            fontWeight: FontWeight.w800,
-          ),
-        ),
-      ),
+      appBar: mentorAppBar('Group passes'),
       body: isLoading
           ? const Center(
               child: CircularProgressIndicator(color: AppTheme.primary),
             )
           : classGroups.isEmpty
-              ? _buildEmptyState()
-              : Column(
-                  children: [
-                    Expanded(
-                      child: ListView(
-                        physics: const AlwaysScrollableScrollPhysics(),
-                        padding: const EdgeInsets.fromLTRB(18, 18, 18, 16),
+          ? _buildEmptyState()
+          : Column(
+              children: [
+                Expanded(
+                  child: ListView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    padding: const EdgeInsets.fromLTRB(18, 18, 18, 16),
+                    children: [
+                      _buildInstructionCard(totalStudents),
+                      const SizedBox(height: 18),
+                      Row(
                         children: [
-                          _buildInstructionCard(totalStudents),
-                          const SizedBox(height: 18),
-                          Row(
-                            children: [
-                              const Text(
-                                'Select students',
-                                style: TextStyle(
-                                  color: AppTheme.textPrimary,
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w800,
-                                ),
-                              ),
-                              const Spacer(),
-                              Text(
-                                '${classGroups.length} classes',
-                                style: const TextStyle(
-                                  color: AppTheme.textSecondary,
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ],
+                          const Text(
+                            'Select students',
+                            style: TextStyle(
+                              color: AppTheme.textPrimary,
+                              fontSize: 16,
+                              fontWeight: FontWeight.w800,
+                            ),
                           ),
-                          const SizedBox(height: 11),
-                          ...classGroups.map(_buildClassCard),
+                          const Spacer(),
+                          Text(
+                            classGroups.length == 1
+                                ? '1 class'
+                                : '${classGroups.length} classes',
+                            style: const TextStyle(
+                              color: AppTheme.textSecondary,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
                         ],
                       ),
-                    ),
-                    _buildBottomBar(),
-                  ],
+                      const SizedBox(height: 11),
+                      ...classGroups.map(_buildClassCard),
+                    ],
+                  ),
                 ),
+                _buildBottomBar(),
+              ],
+            ),
     );
   }
 
-  Widget _buildInstructionCard(int totalStudents) {
-    return Container(
-      padding: const EdgeInsets.all(17),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(19),
-        border: Border.all(color: const Color(0xFFECEAF5)),
-      ),
-      child: Row(
-        children: [
-          Container(
-            height: 45,
-            width: 45,
-            decoration: BoxDecoration(
-              color: const Color(0xFFEFEAFE),
-              borderRadius: BorderRadius.circular(14),
-            ),
-            child: const Icon(
-              Icons.groups_rounded,
-              color: AppTheme.primary,
-              size: 24,
-            ),
-          ),
-          const SizedBox(width: 13),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  'Create a group pass',
-                  style: TextStyle(
-                    color: AppTheme.textPrimary,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  '$totalStudents students available. Select students individually or select an entire class.',
-                  style: const TextStyle(
-                    color: AppTheme.textSecondary,
-                    fontSize: 11,
-                    height: 1.4,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+  Widget _buildInstructionCard(int totalStudents) => MentorOverview(
+    icon: Icons.groups_outlined,
+    title: 'Create a group pass',
+    description:
+        '$totalStudents students available. Select individuals or an entire class.',
+  );
 
   Widget _buildClassCard(dynamic classGroup) {
     final String className =
@@ -353,8 +284,7 @@ class _GroupPassPageState extends State<GroupPassPage> {
             mainAxisSize: MainAxisSize.min,
             children: [
               Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
                 decoration: BoxDecoration(
                   color: const Color(0xFFF1EFF9),
                   borderRadius: BorderRadius.circular(20),
@@ -382,10 +312,7 @@ class _GroupPassPageState extends State<GroupPassPage> {
                 padding: EdgeInsets.all(16),
                 child: Text(
                   'No students in this class.',
-                  style: TextStyle(
-                    color: AppTheme.textSecondary,
-                    fontSize: 12,
-                  ),
+                  style: TextStyle(color: AppTheme.textSecondary, fontSize: 12),
                 ),
               )
             else
@@ -419,9 +346,7 @@ class _GroupPassPageState extends State<GroupPassPage> {
               child: Text(
                 initials,
                 style: TextStyle(
-                  color: selected
-                      ? AppTheme.primary
-                      : AppTheme.textSecondary,
+                  color: selected ? AppTheme.primary : AppTheme.textSecondary,
                   fontSize: 13,
                   fontWeight: FontWeight.w800,
                 ),
@@ -476,9 +401,7 @@ class _GroupPassPageState extends State<GroupPassPage> {
         padding: const EdgeInsets.fromLTRB(18, 13, 18, 14),
         decoration: BoxDecoration(
           color: Colors.white,
-          border: const Border(
-            top: BorderSide(color: Color(0xFFECEAF5)),
-          ),
+          border: const Border(top: BorderSide(color: Color(0xFFECEAF5))),
           boxShadow: [
             BoxShadow(
               color: const Color(0xFF28204F).withValues(alpha: 0.05),
@@ -524,8 +447,9 @@ class _GroupPassPageState extends State<GroupPassPage> {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppTheme.primary,
                     foregroundColor: Colors.white,
-                    disabledBackgroundColor:
-                        AppTheme.primary.withValues(alpha: 0.35),
+                    disabledBackgroundColor: AppTheme.primary.withValues(
+                      alpha: 0.35,
+                    ),
                     elevation: 0,
                     minimumSize: const Size(0, 48),
                     padding: const EdgeInsets.symmetric(horizontal: 12),

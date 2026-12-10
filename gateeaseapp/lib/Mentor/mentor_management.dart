@@ -1,3 +1,4 @@
+import 'package:gateeaseapp/Mentor/mentor_ui.dart';
 import 'dart:io';
 
 import 'package:dio/dio.dart';
@@ -261,8 +262,8 @@ class _MentorRecordsPageState extends State<_MentorRecordsPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text(widget.students ? 'Manage students' : 'Approved passes'),
+      appBar: mentorAppBar(
+        widget.students ? 'Manage students' : 'Approved passes',
       ),
       body: SafeArea(
         child: RefreshIndicator(
@@ -271,6 +272,18 @@ class _MentorRecordsPageState extends State<_MentorRecordsPage> {
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.all(16),
             children: [
+              MentorOverview(
+                icon: widget.students
+                    ? Icons.people_outline
+                    : Icons.fact_check_outlined,
+                title: widget.students
+                    ? 'Class roster'
+                    : 'Awaiting gate action',
+                description: widget.students
+                    ? 'Find students in your classes and manage their verification.'
+                    : 'Review approved passes and revoke a pass before it is processed.',
+              ),
+              const SizedBox(height: 16),
               if (widget.students) ...[
                 TextField(
                   controller: _search,
@@ -611,7 +624,7 @@ class _MentorEditProfilePageState extends State<MentorEditProfilePage> {
   Widget build(BuildContext context) {
     final profile = _profile;
     return Scaffold(
-      appBar: AppBar(title: const Text('Edit profile')),
+      appBar: mentorAppBar('Edit profile'),
       body: SafeArea(
         child: profile == null
             ? Center(
@@ -633,45 +646,75 @@ class _MentorEditProfilePageState extends State<MentorEditProfilePage> {
                 child: ListView(
                   padding: const EdgeInsets.all(20),
                   children: [
-                    Center(
-                      child: _photo(
-                        _value(profile, 'image'),
-                        selected: _selectedPhoto,
-                      ),
+                    const MentorOverview(
+                      icon: Icons.manage_accounts_outlined,
+                      title: 'Your mentor profile',
+                      description:
+                          'Update your name, phone number, and profile photo.',
                     ),
-                    TextButton.icon(
-                      onPressed: _saving ? null : _selectPhoto,
-                      icon: const Icon(Icons.photo_outlined),
-                      label: Text(
-                        _selectedPhoto == null
-                            ? 'Choose profile photo'
-                            : 'Change selected photo',
-                      ),
-                    ),
-                    if (_selectedPhoto case final photo?)
-                      Text(photo.name, textAlign: TextAlign.center),
-                    Text(_value(profile, 'email')),
-                    Text(_value(profile, 'departmentname')),
                     const SizedBox(height: 16),
-                    TextFormField(
-                      initialValue: _value(profile, 'name'),
-                      decoration: const InputDecoration(labelText: 'Name'),
-                      maxLength: 100,
-                      validator: (value) =>
-                          value == null || value.trim().isEmpty
-                          ? 'Enter your name.'
-                          : null,
-                      onSaved: (value) => _name = value!.trim(),
+                    MentorPanel(
+                      child: Column(
+                        children: [
+                          Center(
+                            child: _photo(
+                              _value(profile, 'image'),
+                              selected: _selectedPhoto,
+                            ),
+                          ),
+                          TextButton.icon(
+                            onPressed: _saving ? null : _selectPhoto,
+                            icon: const Icon(Icons.photo_outlined),
+                            label: Text(
+                              _selectedPhoto == null
+                                  ? 'Choose profile photo'
+                                  : 'Change selected photo',
+                            ),
+                          ),
+                          if (_selectedPhoto case final photo?)
+                            Text(photo.name, textAlign: TextAlign.center),
+                          ListTile(
+                            leading: const Icon(Icons.email_outlined),
+                            title: const Text('Account email'),
+                            subtitle: Text(_value(profile, 'email')),
+                          ),
+                          ListTile(
+                            leading: const Icon(Icons.school_outlined),
+                            title: const Text('Department'),
+                            subtitle: Text(_value(profile, 'departmentname')),
+                          ),
+                        ],
+                      ),
                     ),
-                    _digitsField(
-                      'Phone number',
-                      _value(profile, 'phone'),
-                      10,
-                      (value) => _phone = value,
-                    ),
-                    FilledButton(
-                      onPressed: _saving ? null : _save,
-                      child: Text(_saving ? 'Saving…' : 'Save profile'),
+                    const SizedBox(height: 16),
+                    MentorPanel(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          TextFormField(
+                            initialValue: _value(profile, 'name'),
+                            decoration: const InputDecoration(
+                              labelText: 'Name',
+                            ),
+                            maxLength: 100,
+                            validator: (value) =>
+                                value == null || value.trim().isEmpty
+                                ? 'Enter your name.'
+                                : null,
+                            onSaved: (value) => _name = value!.trim(),
+                          ),
+                          _digitsField(
+                            'Phone number',
+                            _value(profile, 'phone'),
+                            10,
+                            (value) => _phone = value,
+                          ),
+                          FilledButton(
+                            onPressed: _saving ? null : _save,
+                            child: Text(_saving ? 'Saving…' : 'Save profile'),
+                          ),
+                        ],
+                      ),
                     ),
                   ],
                 ),

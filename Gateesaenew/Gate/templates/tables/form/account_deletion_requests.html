@@ -1,0 +1,140 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <title>Account deletion requests | GateEase</title>
+    <link rel="icon" type="image/png" href="{% static 'favicon.png' %}">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
+    <style>
+        :root { --bg:#f7f5fb; --surface:#fff; --soft:#f0e6fa; --line:#e4e4e7; --ink:#121214; --muted:#5a5b66; --purple:#7622d7; --dark-purple:#6119b5; --display:'Plus Jakarta Sans',system-ui,sans-serif; }
+        * { box-sizing:border-box; }
+        body { margin:0; color:var(--ink); background:var(--bg); font:15px/1.55 'DM Sans',system-ui,sans-serif; }
+        a { color:inherit; text-decoration:none; }
+        :focus-visible { outline:2px solid var(--purple); outline-offset:3px; }
+        .rail { position:fixed; inset:0 auto 0 0; width:220px; padding:24px 14px; border-right:1px solid var(--line); background:var(--surface); }
+        .brand { display:block; margin:0 12px 24px; font:800 22px var(--display); letter-spacing:-.05em; }
+        .brand span { color:var(--purple); }
+        .rail nav { display:grid; gap:4px; }
+        .rail nav a { padding:10px 12px; border-radius:9px; color:var(--muted); font-weight:600; }
+        .rail nav a:hover, .rail nav [aria-current] { background:var(--soft); color:var(--dark-purple); }
+        main { max-width:1470px; margin-left:220px; padding:32px clamp(20px,5vw,72px) 56px; }
+        .breadcrumb { display:flex; flex-wrap:wrap; gap:9px; color:var(--muted); font-size:13px; }
+        .breadcrumb a:hover { text-decoration:underline; }
+        .heading { display:flex; justify-content:space-between; align-items:end; gap:20px; margin:24px 0; padding-bottom:24px; border-bottom:1px solid var(--line); }
+        h1 { margin:0; font:800 clamp(30px,4.1vw,53px)/1.08 var(--display); letter-spacing:-.055em; }
+        .heading p { max-width:560px; margin:10px 0 0; color:var(--muted); }
+        .total { min-width:110px; text-align:right; color:var(--muted); font-size:13px; }
+        .total strong { display:block; color:var(--purple); font:800 30px/1 var(--display); }
+        .directory { border:1px solid var(--line); border-radius:17px; background:var(--surface); box-shadow:0 10px 28px rgba(24,16,39,.05); }
+        .directory-head { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:14px; padding:19px 22px; border-bottom:1px solid var(--line); border-radius:16px 16px 0 0; background:linear-gradient(110deg,var(--soft),#fff 75%); }
+        h2 { margin:0; font:800 18px var(--display); letter-spacing:-.025em; }
+        .tabs { display:flex; gap:4px; padding:4px; border:1px solid var(--line); border-radius:10px; background:var(--surface); }
+        .tabs a, .pagination a { padding:6px 12px; border-radius:6px; color:var(--muted); font-size:13px; font-weight:700; }
+        .tabs a[aria-current], .tabs a:hover, .pagination a:hover { color:var(--dark-purple); background:var(--soft); }
+        .table-scroll { overflow-x:auto; }
+        table { width:100%; min-width:590px; border-collapse:collapse; }
+        th, td { padding:14px 20px; text-align:left; vertical-align:middle; }
+        th { color:var(--muted); font-size:12px; font-weight:700; }
+        td { border-top:1px solid #f0eef2; color:var(--muted); font-size:14px; }
+        tbody tr:hover { background:#fcfaff; }
+        .requester { display:block; color:var(--ink); font-weight:700; overflow-wrap:anywhere; }
+        .email { display:block; margin-top:3px; overflow-wrap:anywhere; }
+        time { white-space:nowrap; }
+        .state { display:inline-block; margin-top:4px; padding:3px 8px; border-radius:999px; font-size:12px; font-weight:700; }
+        .state.pending { color:#854d0e; background:#fef3c7; }
+        .state.closed { color:#166534; background:#dcfce7; }
+        button { padding:8px 11px; border:1px solid #d9bdf4; border-radius:8px; color:var(--dark-purple); background:var(--surface); font:700 13px 'DM Sans',system-ui,sans-serif; cursor:pointer; }
+        button:hover { background:var(--soft); }
+        .empty { padding:46px 18px; text-align:center; color:var(--muted); }
+        .pagination { display:flex; justify-content:center; align-items:center; flex-wrap:wrap; gap:10px; padding:14px; border-top:1px solid var(--line); color:var(--muted); font-size:13px; }
+        @media (max-width:800px) {
+            .rail { position:static; width:auto; padding:16px; border-right:0; border-bottom:1px solid var(--line); }
+            .brand { margin:0 0 8px; }
+            .rail nav { display:flex; flex-wrap:wrap; }
+            main { margin:0; padding:20px 16px 40px; }
+        }
+        @media (max-width:520px) {
+            .heading { flex-direction:column; align-items:start; gap:12px; }
+            .total { text-align:left; }
+            .directory-head { padding:15px; }
+            th, td { padding:12px; }
+        }
+    </style>
+</head>
+<body>
+    <aside class="rail" aria-label="Admin navigation">
+        <a class="brand" href="{% url 'homepage' %}">Gate<span>Ease</span></a>
+        <nav aria-label="Student administration">
+            <a href="{% url 'homepage' %}">Dashboard</a>
+            <a href="{% url 'verify_student' %}">Verify students</a>
+            <a href="{% url 'complaint_mng' %}">Complaints</a>
+            <a href="{% url 'account_deletion_requests' %}" aria-current="page">Deletion requests</a>
+        </nav>
+    </aside>
+    <main>
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+            <a href="{% url 'homepage' %}">Dashboard</a><span aria-hidden="true">/</span><span aria-current="page">Deletion requests</span>
+        </nav>
+        <header class="heading">
+            <div>
+                <h1>Account deletion requests</h1>
+                <p>Verify the requester’s identity and follow the college’s records procedure before closing a request.</p>
+            </div>
+            <div class="total"><strong>{{ page.paginator.count }}</strong>{% if queue_status == 'pending' %}Pending review{% else %}Closed{% endif %}</div>
+        </header>
+        <section class="directory" aria-labelledby="queue-title">
+            <header class="directory-head">
+                <h2 id="queue-title">{% if queue_status == 'pending' %}Pending review{% else %}Closed requests{% endif %}</h2>
+                <nav class="tabs" aria-label="Request status">
+                    <a href="?status=pending" {% if queue_status == 'pending' %}aria-current="page"{% endif %}>Pending</a>
+                    <a href="?status=resolved" {% if queue_status == 'resolved' %}aria-current="page"{% endif %}>Closed</a>
+                </nav>
+            </header>
+            {% if page %}
+                <div class="table-scroll" tabindex="0" role="region" aria-label="Deletion request records">
+                    <table>
+                        <thead><tr><th scope="col">Student</th><th scope="col">Submitted</th><th scope="col">Status</th>{% if queue_status == 'pending' %}<th scope="col">Action</th>{% endif %}</tr></thead>
+                        <tbody>
+                            {% for record in page %}
+                                <tr>
+                                    <td><span class="requester">{{ record.name }}</span><span class="email">{{ record.email }}</span></td>
+                                    <td><time datetime="{{ record.submitted_at|date:'c' }}">{{ record.submitted_at|date:"j M Y, g:i A" }}</time></td>
+                                    <td>
+                                        {% if record.resolved_at %}
+                                            <span class="state closed">Closed</span><br>
+                                            <time datetime="{{ record.resolved_at|date:'c' }}">{{ record.resolved_at|date:"j M Y, g:i A" }}</time>
+                                        {% else %}
+                                            <span class="state pending">Awaiting review</span>
+                                        {% endif %}
+                                    </td>
+                                    {% if queue_status == 'pending' %}
+                                        <td>
+                                            <form method="post" action="{% url 'account_deletion_requests' %}">
+                                                {% csrf_token %}
+                                                <input type="hidden" name="request_id" value="{{ record.pk }}">
+                                                <button type="submit" aria-label="Close reviewed request for {{ record.name }}">Close reviewed request</button>
+                                            </form>
+                                        </td>
+                                    {% endif %}
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p class="empty">{% if queue_status == 'pending' %}No deletion requests are waiting for review.{% else %}No deletion requests have been closed yet.{% endif %}</p>
+            {% endif %}
+            {% if page.has_other_pages %}
+                <nav class="pagination" aria-label="Request pages">
+                    {% if page.has_previous %}<a href="?status={{ queue_status }}&amp;page={{ page.previous_page_number }}">Previous</a>{% endif %}
+                    <span>Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+                    {% if page.has_next %}<a href="?status={{ queue_status }}&amp;page={{ page.next_page_number }}">Next</a>{% endif %}
+                </nav>
+            {% endif %}
+        </section>
+    </main>
+</body>
+</html>

@@ -12,6 +12,7 @@ class SecurityGroupPassPage extends StatefulWidget {
 class _SecurityGroupPassPageState extends State<SecurityGroupPassPage> {
   List<dynamic> groupPasses = [];
   bool isLoading = true;
+  bool _submitting = false;
 
   @override
   void initState() {
@@ -38,6 +39,8 @@ class _SecurityGroupPassPageState extends State<SecurityGroupPassPage> {
   }
 
   Future<void> proceedPass(List<dynamic> passIds) async {
+    if (_submitting) return;
+    setState(() => _submitting = true);
     try {
       final response = await dio.post(
         '$baseurl/ProceedGroupPassAPI',
@@ -47,7 +50,7 @@ class _SecurityGroupPassPageState extends State<SecurityGroupPassPage> {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Group pass approved successfully')),
         );
-        fetchGroupPasses();
+        await fetchGroupPasses();
       }
     } catch (e) {
       debugPrint('Proceed Error: $e');
@@ -55,6 +58,8 @@ class _SecurityGroupPassPageState extends State<SecurityGroupPassPage> {
         ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(content: Text('Error approving pass')));
       }
+    } finally {
+      if (mounted) setState(() => _submitting = false);
     }
   }
 
@@ -194,8 +199,9 @@ class _SecurityGroupPassPageState extends State<SecurityGroupPassPage> {
 
                               // Approve button
                               ElevatedButton.icon(
-                                onPressed: () =>
-                                    proceedPass(group['pass_ids']),
+                                onPressed: _submitting
+                                    ? null
+                                    : () => proceedPass(group['pass_ids']),
                                 icon: const Icon(Icons.check_circle_rounded,
                                     size: 18),
                                 label: const Text('Approve Group Pass'),

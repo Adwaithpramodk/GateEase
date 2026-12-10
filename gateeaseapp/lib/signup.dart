@@ -29,7 +29,7 @@ class _SignUpState extends State<SignUp> {
   final _formKey = GlobalKey<FormState>();
 
   Future<void> register(BuildContext context) async {
-    if (!_formKey.currentState!.validate()) return;
+    if (_isLoading || !_formKey.currentState!.validate()) return;
     setState(() => _isLoading = true);
     Map<String, dynamic> data = {
       'name': nameController.text,
@@ -65,7 +65,7 @@ class _SignUpState extends State<SignUp> {
   Future<void> getClasses() async {
     try {
       final response = await dio.get('$baseurl/UserReg');
-      if (response.statusCode == 200) {
+      if (response.statusCode == 200 && mounted) {
         setState(() {
           classes = List<Map<String, dynamic>>.from(response.data);
         });
@@ -79,6 +79,17 @@ class _SignUpState extends State<SignUp> {
   void initState() {
     super.initState();
     getClasses();
+  }
+
+  @override
+  void dispose() {
+    nameController.dispose();
+    emailController.dispose();
+    admissionController.dispose();
+    phoneController.dispose();
+    passwordController.dispose();
+    confirmpasswordController.dispose();
+    super.dispose();
   }
 
   @override

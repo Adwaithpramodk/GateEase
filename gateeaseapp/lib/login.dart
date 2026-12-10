@@ -1,4 +1,4 @@
-import 'package:gateeaseapp/role_page.dart';
+import 'package:gateeaseapp/account_verification.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:dio/dio.dart';
@@ -37,6 +37,7 @@ class _LoginPageState extends State<LoginPage> {
   }
 
   Future<void> login(BuildContext context) async {
+    if (_isLoading) return;
     if (usernameController.text.trim().isEmpty ||
         passwordController.text.trim().isEmpty) {
       _snack('Please fill in all fields');
@@ -56,43 +57,45 @@ class _LoginPageState extends State<LoginPage> {
       if (!context.mounted) return;
 
       if (response.statusCode == 200 || response.statusCode == 201) {
-        lid = response.data['login_id'];
-        usertype = response.data['usertype'];
+        final result = response.data;
+        if (result is! Map ||
+            result['login_id'] is! int ||
+            result['access'] is! String ||
+            result['refresh'] is! String ||
+            (result['access'] as String).isEmpty ||
+            (result['refresh'] as String).isEmpty) {
+          _snack('GateEase returned an incomplete session. Please try again.');
+          return;
+        }
 
+        final role = result['usertype'];
+        final page = switch (role) {
+          'Student' => const StudentHomePage(),
+          'mentor' => const MentorHomePage(),
+          'security' => const SecurityHomePage(),
+          _ => null,
+        };
+        if (page == null) {
+          _snack(role == 'admin'
+              ? 'Administrator accounts sign in on the GateEase website.'
+              : 'This account cannot sign in to the app.');
+          return;
+        }
+
+        final loginId = result['login_id'] as int;
         final prefs = await SharedPreferences.getInstance();
-        await prefs.setInt('lid', lid!);
-        await prefs.setString('usertype', usertype!);
-
-        final accessToken = response.data['access']?.toString() ?? '';
-        final refreshToken = response.data['refresh']?.toString() ?? '';
-
-        await saveSession(accessToken, refreshToken);
+        await saveSession(result['access'] as String, result['refresh'] as String);
+        await prefs.setInt('lid', loginId);
+        await prefs.setString('usertype', role as String);
+        lid = loginId;
+        usertype = role;
 
         if (!context.mounted) return;
-
-        if (usertype == 'Student') {
-          Navigator.pushAndRemoveUntil(
-            context,
-            MaterialPageRoute(builder: (_) => StudentHomePage()),
-                (route) => false,
-          );
-        } else if (usertype == 'mentor') {
-          Navigator.pushAndRemoveUntil(
-            context,
-            MaterialPageRoute(builder: (_) => MentorHomePage()),
-                (route) => false,
-          );
-        } else if (usertype == 'security') {
-          Navigator.pushAndRemoveUntil(
-            context,
-            MaterialPageRoute(builder: (_) => SecurityHomePage()),
-                (route) => false,
-          );
-        } else if (usertype == 'Rejected') {
-          _snack('Your account was rejected. Contact admin.');
-        } else {
-          _snack('Account not verified. Contact admin.');
-        }
+        Navigator.pushAndRemoveUntil(
+          context,
+          MaterialPageRoute(builder: (_) => page),
+          (route) => false,
+        );
       } else {
         String msg = 'Login failed';
         if (response.data is Map && response.data.containsKey('message')) {
@@ -108,10 +111,7 @@ class _LoginPageState extends State<LoginPage> {
           e.response!.data is Map) {
         final status = e.response!.data['usertype'];
         if (status == 'pending' || status == 'Rejected') {
-          _openPage(RolePage(
-            title: 'Account verification',
-            page: status == 'pending' ? 'verification-pending' : 'verification-rejected',
-          ));
+          _openPage(AccountVerificationPage(rejected: status == 'Rejected'));
         } else {
           _snack(e.response!.data['message']?.toString() ?? 'Login failed');
         }

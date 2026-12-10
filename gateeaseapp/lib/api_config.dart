@@ -31,8 +31,15 @@ int _sessionGeneration = 0;
 Future<({String access, String refresh})?> _readSession() async {
   final value = await _storage.read(key: _sessionKey);
   if (value == null) return null;
-  final data = jsonDecode(value) as Map<String, dynamic>;
-  return (access: data['access'] as String, refresh: data['refresh'] as String);
+  try {
+    final data = jsonDecode(value);
+    if (data case {'access': final String access, 'refresh': final String refresh}) {
+      return (access: access, refresh: refresh);
+    }
+  } on FormatException {
+    // A damaged saved value is treated as a signed-out session.
+  }
+  return null;
 }
 
 Future<void> saveSession(String access, String refresh) async {

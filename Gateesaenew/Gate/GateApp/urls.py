@@ -23,6 +23,8 @@ urlpatterns = [
     path('manifest.json', TemplateView.as_view(template_name='manifest.json', content_type='application/json'), name='manifest.json'),
     path('', LoginPage.as_view(), name='landing'),
     path('privacy/', PrivacyPolicy.as_view(), name='privacy'),
+    path('account-deletion/', RequestStudentAccountDeletion.as_view(), name='request_account_deletion'),
+    path('AccountDeletionRequests', ManageAccountDeletionRequests.as_view(), name='account_deletion_requests'),
     path('login/', LoginPage.as_view(), name='LoginPage'),
     path('ForgotPassword', ForgotPasswordWeb.as_view(), name='ForgotPassword'),
     path('ResetPassword', ResetPasswordWeb.as_view(), name='ResetPassword'),

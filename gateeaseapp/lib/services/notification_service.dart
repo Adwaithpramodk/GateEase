@@ -47,10 +47,7 @@ class NotificationService {
   /// Get the FCM device token
   static Future<String?> getFCMToken() async {
     try {
-      String? token = await _firebaseMessaging.getToken();
-      if (token != null) {
-      }
-      return token;
+      return await _firebaseMessaging.getToken();
     } catch (e) {
       debugPrint('❌ Error getting FCM token: $e');
       return null;
@@ -102,25 +99,7 @@ class NotificationService {
     Future<void> Function(String) onTokenRefresh,
   ) => _firebaseMessaging.onTokenRefresh.listen(onTokenRefresh);
 
-  /// Subscribe to a topic (optional - for broadcast notifications)
-  static Future<void> subscribeToTopic(String topic) async {
-    try {
-      await _firebaseMessaging.subscribeToTopic(topic);
-      debugPrint('✅ Subscribed to topic: $topic');
-    } catch (e) {
-      debugPrint('❌ Error subscribing to topic: $e');
-    }
-  }
 
-  /// Unsubscribe from a topic
-  static Future<void> unsubscribeFromTopic(String topic) async {
-    try {
-      await _firebaseMessaging.unsubscribeFromTopic(topic);
-      debugPrint('✅ Unsubscribed from topic: $topic');
-    } catch (e) {
-      debugPrint('❌ Error unsubscribing from topic: $e');
-    }
-  }
 }
 
 /// Background message handler (must be top-level function)

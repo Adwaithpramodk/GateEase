@@ -16,6 +16,7 @@ import 'package:gateeaseapp/services/notification_service.dart';
 import 'package:gateeaseapp/services/notification_api_service.dart';
 import 'dart:io' show Platform;
 import 'package:dio/dio.dart';
+import 'package:intl/intl.dart';
 
 class MentorHomePage extends StatefulWidget {
   const MentorHomePage({super.key});
@@ -50,7 +51,9 @@ class _MentorHomePageState extends State<MentorHomePage> {
 
   Future<void> _initializeNotifications() async {
     try {
-      if (!await NotificationService.enableMentorNotifications() || !mounted) return;
+      if (!await NotificationService.enableMentorNotifications() || !mounted) {
+        return;
+      }
       String? token = await NotificationService.getFCMToken();
       if (token != null && lid != null) {
         String platform = Platform.isAndroid ? 'android' : 'ios';
@@ -62,7 +65,9 @@ class _MentorHomePageState extends State<MentorHomePage> {
         if (success) debugPrint('✅ Push notifications enabled');
       }
       if (!mounted) return;
-      _deviceTokenSubscription = NotificationService.listenToTokenRefresh((newToken) async {
+      _deviceTokenSubscription = NotificationService.listenToTokenRefresh((
+        newToken,
+      ) async {
         if (mounted && lid != null && usertype == 'mentor') {
           String platform = Platform.isAndroid ? 'android' : 'ios';
           await NotificationApiService.registerDeviceToken(
@@ -160,21 +165,25 @@ class _MentorHomePageState extends State<MentorHomePage> {
             'Mentor analytics response is not a list',
           );
         }
-        passes = data.whereType<Map>().where((pass) => !mentorApprovalExpired(pass))
+        passes = data
+            .whereType<Map>()
+            .where((pass) => !mentorApprovalExpired(pass))
             .map<Map<String, String>>((rawPass) {
-          final pass = Map<String, dynamic>.from(rawPass);
-          return {
-            'status': getStatus(pass),
-            'mentor_status': (pass['mentor_status'] ?? '').toString(),
-            'approval_deadline': (pass['approval_deadline'] ?? '').toString(),
-            'security_status': (pass['security_status'] ?? '').toString(),
-            'name': (pass['name'] ?? 'Unknown student').toString(),
-            'time': (pass['time'] ?? '').toString(),
-            'reason': (pass['reason'] ?? '').toString(),
-            'created_at': (pass['created_at'] ?? '').toString(),
-            'is_group_pass': (pass['is_group_pass'] ?? false).toString(),
-          };
-        }).toList();
+              final pass = Map<String, dynamic>.from(rawPass);
+              return {
+                'status': getStatus(pass),
+                'mentor_status': (pass['mentor_status'] ?? '').toString(),
+                'approval_deadline': (pass['approval_deadline'] ?? '')
+                    .toString(),
+                'security_status': (pass['security_status'] ?? '').toString(),
+                'name': (pass['name'] ?? 'Unknown student').toString(),
+                'time': (pass['time'] ?? '').toString(),
+                'reason': (pass['reason'] ?? '').toString(),
+                'created_at': (pass['created_at'] ?? '').toString(),
+                'is_group_pass': (pass['is_group_pass'] ?? false).toString(),
+              };
+            })
+            .toList();
         _scheduleApprovalRefresh();
       }
     } catch (e) {
@@ -207,136 +216,61 @@ class _MentorHomePageState extends State<MentorHomePage> {
         backgroundColor: AppTheme.background,
         drawer: _buildDrawer(),
         body: SafeArea(
-        top: false,
-        child: isAnalyticsLoading
-            ? const Center(
-                child: CircularProgressIndicator(color: AppTheme.primary),
-              )
-            : RefreshIndicator(
-                color: AppTheme.primary,
-                onRefresh: _loadAll,
-                child: CustomScrollView(
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  slivers: [
-                    SliverToBoxAdapter(child: _buildHeader()),
-                    SliverPadding(
-                      padding: const EdgeInsets.fromLTRB(18, 20, 18, 34),
-                      sliver: SliverList(
-                        delegate: SliverChildListDelegate([
-                          _buildWelcomeStrip(),
-                          const SizedBox(height: 22),
-                          _sectionHeading(
-                            'Quick actions',
-                            'Open the tools you use most',
-                          ),
-                          const SizedBox(height: 12),
-                          _quickActions(),
-                          const SizedBox(height: 25),
-                          _buildPendingRequests(),
-                          const SizedBox(height: 25),
-                          _sectionHeading(
-                            'Pass activity',
-                            'A summary of processed requests',
-                          ),
-                          const SizedBox(height: 11),
-                          _analyticsSection(
-                            'Approved',
-                            AppTheme.success,
-                            AppTheme.successLight,
-                            Icons.verified_rounded,
-                          ),
-                          _analyticsSection(
-                            'Scanned',
-                            AppTheme.accent,
-                            AppTheme.accentLight,
-                            Icons.qr_code_scanner_rounded,
-                          ),
-                          _analyticsSection(
-                            'Rejected',
-                            AppTheme.error,
-                            AppTheme.errorLight,
-                            Icons.cancel_rounded,
-                          ),
-                        ]),
+          top: false,
+          child: isAnalyticsLoading
+              ? const Center(
+                  child: CircularProgressIndicator(color: AppTheme.primary),
+                )
+              : RefreshIndicator(
+                  color: AppTheme.primary,
+                  onRefresh: _loadAll,
+                  child: CustomScrollView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    slivers: [
+                      SliverToBoxAdapter(child: _buildHeader()),
+                      SliverPadding(
+                        padding: const EdgeInsets.fromLTRB(18, 20, 18, 34),
+                        sliver: SliverList(
+                          delegate: SliverChildListDelegate([
+                            _buildPendingRequests(),
+                            const SizedBox(height: 22),
+                            _sectionHeading(
+                              'Mentor tools',
+                              'Manage passes, students, and your profile',
+                            ),
+                            const SizedBox(height: 12),
+                            _quickActions(),
+                            const SizedBox(height: 25),
+                            _sectionHeading(
+                              'Pass activity',
+                              'A summary of processed requests',
+                            ),
+                            const SizedBox(height: 11),
+                            _analyticsSection(
+                              'Approved',
+                              AppTheme.success,
+                              AppTheme.successLight,
+                              Icons.verified_rounded,
+                            ),
+                            _analyticsSection(
+                              'Scanned',
+                              AppTheme.accent,
+                              AppTheme.accentLight,
+                              Icons.qr_code_scanner_rounded,
+                            ),
+                            _analyticsSection(
+                              'Rejected',
+                              AppTheme.error,
+                              AppTheme.errorLight,
+                              Icons.cancel_rounded,
+                            ),
+                          ]),
+                        ),
                       ),
-                    ),
-                  ],
-                ),
-              ),
-      ),
-      ),
-    );
-  }
-
-  Widget _buildWelcomeStrip() {
-    final pendingCount = _byStatus('Pending').length;
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppTheme.surface,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: AppTheme.border),
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 43,
-            height: 43,
-            decoration: BoxDecoration(
-              color: AppTheme.primaryLight,
-              borderRadius: BorderRadius.circular(13),
-            ),
-            child: const Icon(
-              Icons.inbox_rounded,
-              color: AppTheme.primary,
-              size: 22,
-            ),
-          ),
-          const SizedBox(width: 13),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  'Your pass requests',
-                  style: TextStyle(
-                    color: AppTheme.textPrimary,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w800,
+                    ],
                   ),
                 ),
-                const SizedBox(height: 3),
-                Text(
-                  pendingCount == 0
-                      ? 'You are all caught up'
-                      : '$pendingCount request${pendingCount == 1 ? '' : 's'} waiting for review',
-                  style: const TextStyle(
-                    color: AppTheme.textSecondary,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
-            decoration: BoxDecoration(
-              color: pendingCount > 0
-                  ? AppTheme.accentLight
-                  : AppTheme.successLight,
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Text(
-              '$pendingCount pending',
-              style: TextStyle(
-                color: pendingCount > 0 ? AppTheme.accent : AppTheme.success,
-                fontSize: 10,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
@@ -355,138 +289,116 @@ class _MentorHomePageState extends State<MentorHomePage> {
   }
 
   Widget _quickActions() {
-    final actions = [
-      {
-        'title': 'Pending passes',
-        'subtitle': 'Review new requests',
-        'icon': Icons.pending_actions_rounded,
-        'color': AppTheme.accent,
-        'background': AppTheme.accentLight,
-        'page': const PendingPassPage(),
-      },
-      {
-        'title': 'Group pass',
-        'subtitle': 'Manage group requests',
-        'icon': Icons.group_add_rounded,
-        'color': AppTheme.success,
-        'background': AppTheme.successLight,
-        'page': const GroupPassPage(),
-      },
-      {
-        'title': 'Reports',
-        'subtitle': 'View pass reports',
-        'icon': Icons.analytics_rounded,
-        'color': AppTheme.error,
-        'background': AppTheme.errorLight,
-        'page': const ReportPage(),
-      },
+    const tools = [
+      (
+        label: 'Pending passes',
+        icon: Icons.pending_actions_outlined,
+        page: PendingPassPage(),
+      ),
+      (
+        label: 'Approved passes',
+        icon: Icons.fact_check_outlined,
+        page: MentorApprovedPassesPage(),
+      ),
+      (
+        label: 'Group passes',
+        icon: Icons.groups_outlined,
+        page: GroupPassPage(),
+      ),
+      (
+        label: 'Manage students',
+        icon: Icons.people_outline,
+        page: ManageMentorStudentsPage(),
+      ),
+      (
+        label: 'Pass reports',
+        icon: Icons.assessment_outlined,
+        page: ReportPage(),
+      ),
+      (
+        label: 'Edit profile',
+        icon: Icons.manage_accounts_outlined,
+        page: MentorEditProfilePage(),
+      ),
     ];
 
-    return GridView.builder(
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      itemCount: actions.length,
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
-        crossAxisSpacing: 11,
-        mainAxisSpacing: 11,
-        mainAxisExtent: 112,
-      ),
-      itemBuilder: (context, index) {
-        final action = actions[index];
-        final color = action['color'] as Color;
-        final background = action['background'] as Color;
-        return Material(
-          color: AppTheme.surface,
-          borderRadius: BorderRadius.circular(17),
-          child: InkWell(
-            onTap: () => _openMentorPage(action['page'] as Widget),
-            borderRadius: BorderRadius.circular(17),
-            child: Container(
-              padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(17),
-                border: Border.all(color: AppTheme.border),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Container(
-                        width: 34,
-                        height: 34,
-                        decoration: BoxDecoration(
-                          color: background,
-                          borderRadius: BorderRadius.circular(11),
-                        ),
-                        child: Icon(
-                          action['icon'] as IconData,
-                          color: color,
-                          size: 18,
-                        ),
-                      ),
-                      const Spacer(),
-                      Icon(
-                        Icons.arrow_outward_rounded,
-                        color: AppTheme.textSecondary.withValues(alpha: 0.7),
-                        size: 15,
-                      ),
-                    ],
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        const gap = 10.0;
+        final columns = constraints.maxWidth >= 620
+            ? 3
+            : MediaQuery.textScalerOf(context).scale(14) > 21
+            ? 1
+            : 2;
+        final width = (constraints.maxWidth - gap * (columns - 1)) / columns;
+        return Wrap(
+          spacing: gap,
+          runSpacing: gap,
+          children: [
+            for (final tool in tools)
+              SizedBox(
+                width: width,
+                child: Material(
+                  color: AppTheme.surface,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                    side: const BorderSide(color: AppTheme.border),
                   ),
-                  const Spacer(),
-                  Text(
-                    action['title'] as String,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: AppTheme.textPrimary,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w800,
+                  clipBehavior: Clip.antiAlias,
+                  child: InkWell(
+                    onTap: () => _openMentorPage(tool.page),
+                    child: Padding(
+                      padding: const EdgeInsets.all(13),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.all(8),
+                                decoration: BoxDecoration(
+                                  color: AppTheme.primaryLight,
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                                child: Icon(
+                                  tool.icon,
+                                  color: AppTheme.primary,
+                                  size: 20,
+                                ),
+                              ),
+                              const Icon(
+                                Icons.arrow_outward_rounded,
+                                size: 17,
+                                color: AppTheme.textSecondary,
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 9),
+                          Text(
+                            tool.label,
+                            style: const TextStyle(
+                              color: AppTheme.textPrimary,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
-                  const SizedBox(height: 2),
-                  Text(
-                    action['subtitle'] as String,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: AppTheme.textSecondary,
-                      fontSize: 9,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                ],
+                ),
               ),
-            ),
-          ),
+          ],
         );
       },
     );
   }
 
   String _formatRequestDate(String rawDate) {
-    final parsed = DateTime.tryParse(rawDate);
-    if (parsed == null) return 'Recently requested';
-    final local = parsed.toLocal();
-    const months = [
-      'Jan',
-      'Feb',
-      'Mar',
-      'Apr',
-      'May',
-      'Jun',
-      'Jul',
-      'Aug',
-      'Sep',
-      'Oct',
-      'Nov',
-      'Dec',
-    ];
-    return '${local.day} ${months[local.month - 1]} • '
-        '${local.hour % 12 == 0 ? 12 : local.hour % 12}:'
-        '${local.minute.toString().padLeft(2, '0')} '
-        '${local.hour >= 12 ? 'PM' : 'AM'}';
+    final date = DateTime.tryParse(rawDate);
+    return date == null
+        ? 'Recently requested'
+        : DateFormat.MMMd().format(date.toLocal());
   }
 
   Widget _buildPendingRequests() {
@@ -499,7 +411,7 @@ class _MentorHomePageState extends State<MentorHomePage> {
             Expanded(
               child: _sectionHeading(
                 'Latest pending requests',
-                'The 5 most recent requests assigned to you',
+                '${_byStatus('Pending').length} awaiting review',
               ),
             ),
             TextButton(
@@ -918,15 +830,20 @@ class _MentorHomePageState extends State<MentorHomePage> {
                               alpha: 0.18,
                             ),
                             child: image == null
-                                ? const Icon(Icons.person_rounded, color: Colors.white70)
+                                ? const Icon(
+                                    Icons.person_rounded,
+                                    color: Colors.white70,
+                                  )
                                 : ClipOval(
                                     child: PrivateImage(
                                       image,
                                       width: 54,
                                       height: 54,
                                       fit: BoxFit.cover,
-                                      errorBuilder: (_, _, _) =>
-                                          const Icon(Icons.person_rounded, color: Colors.white70),
+                                      errorBuilder: (_, _, _) => const Icon(
+                                        Icons.person_rounded,
+                                        color: Colors.white70,
+                                      ),
                                     ),
                                   ),
                           ),

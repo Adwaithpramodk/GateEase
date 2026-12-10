@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:gateeaseapp/theme/app_theme.dart';
 
 Future<void> openAccountDeletion(BuildContext context) async {
-  final url = Uri.parse(baseurl).resolve('/privacy/#account-deletion');
+  final url = Uri.parse(baseurl).resolve('/account-deletion/');
   try {
     if (await launchUrl(url, mode: LaunchMode.externalApplication)) return;
   } catch (_) {

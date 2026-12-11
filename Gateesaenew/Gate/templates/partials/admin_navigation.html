@@ -1,0 +1,75 @@
+    <aside class="rail" aria-label="Management navigation">
+        <a href="/" class="rail-brand" aria-label="GateEase home"><span>GateEase</span></a>
+
+        <nav class="rail-nav" aria-label="Admin sections">
+            {% if active_section != 'homepage' %}
+                <a href="{% url 'homepage' %}" class="rail-link">
+                    <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+                    <span>Dashboard</span>
+                </a>
+            {% endif %}
+
+            <a href="{% url 'verify_student' %}" class="rail-link{% if active_section == 'verify_student' %} active{% endif %}"{% if active_section == 'verify_student' %} aria-current="page"{% endif %}>
+                <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3.5 19v-1.2A4.8 4.8 0 0 1 8.3 13h1.4a4.8 4.8 0 0 1 4.8 4.8V19"/><path d="m15 8 2 2 4-4"/></svg>
+                <span>Verify Students</span>
+            </a>
+
+            <a href="{% url 'mng_mntr' %}" class="rail-link{% if active_section == 'mng_mntr' %} active{% endif %}"{% if active_section == 'mng_mntr' %} aria-current="page"{% endif %}>
+                <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20v-1.5a7 7 0 0 1 14 0V20"/></svg>
+                <span>Mentors</span>
+            </a>
+
+            <a href="{% url 'mng_dep' %}" class="rail-link{% if active_section == 'mng_dep' %} active{% endif %}"{% if active_section == 'mng_dep' %} aria-current="page"{% endif %}>
+                <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V7l7-4 7 4v14"/><path d="M9 10h.01M15 10h.01M9 14h.01M15 14h.01M10 21v-3h4v3"/></svg>
+                <span>Departments</span>
+            </a>
+
+            <a href="{% url 'pass' %}" class="rail-link{% if active_section == 'pass' %} active{% endif %}"{% if active_section == 'pass' %} aria-current="page"{% endif %}>
+                <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v18H6.5A2.5 2.5 0 0 1 4 18.5z"/><path d="M4 6h16M8 10h8M8 14h6"/></svg>
+                <span>Exit Passes</span>
+            </a>
+
+            <a href="{% url 'complaint_mng' %}" class="rail-link{% if active_section == 'complaint_mng' %} active{% endif %}"{% if active_section == 'complaint_mng' %} aria-current="page"{% endif %}>
+                <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a7.5 7.5 0 0 1-7.5 7.5H7l-4 2v-6.5A7.5 7.5 0 1 1 21 11.5Z"/><path d="M8 10h8M8 14h5"/></svg>
+                <span>Complaints</span>
+            </a>
+
+            <a href="{% url 'mng_security' %}" class="rail-link{% if active_section == 'mng_security' %} active{% endif %}"{% if active_section == 'mng_security' %} aria-current="page"{% endif %}>
+                <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m9 12 2 2 4-4"/></svg>
+                <span>Security</span>
+            </a>
+
+            <a href="{% url 'account_deletion_requests' %}" class="rail-link{% if active_section == 'account_deletion_requests' %} active{% endif %}"{% if active_section == 'account_deletion_requests' %} aria-current="page"{% endif %} aria-label="Account deletion requests">
+                <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M8 12h8m-8 4h6"/></svg>
+                <span>Deletion Requests</span>
+            </a>
+            <a href="{% url 'manage_announcements' %}" class="rail-link{% if active_section == 'manage_announcements' %} active{% endif %}"{% if active_section == 'manage_announcements' %} aria-current="page"{% endif %}>
+                <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 18-5v12L3 13z"/><path d="M6 14v5h5l-2-4M21 10v6"/></svg>
+                <span>Announcements</span>
+            </a>
+
+            <a href="{% url 'mng_class' %}" class="rail-link{% if active_section == 'mng_class' %} active{% endif %}"{% if active_section == 'mng_class' %} aria-current="page"{% endif %}>
+                <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 4v5M16 4v5M8 13h3M8 16h3M15 13h2"/></svg>
+                <span>Classes</span>
+            </a>
+
+            <a href="{% url 'AssignClass' %}" class="rail-link{% if active_section == 'AssignClass' %} active{% endif %}"{% if active_section == 'AssignClass' %} aria-current="page"{% endif %}>
+                <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20v-1a6 6 0 0 1 12 0v1M17 8h4M19 6v4"/></svg>
+                <span>Assign Class</span>
+            </a>
+
+            <a href="{% url 'assn_dep' %}" class="rail-link{% if active_section == 'assn_dep' %} active{% endif %}"{% if active_section == 'assn_dep' %} aria-current="page"{% endif %}>
+                <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M6 20V8l6-4 6 4v12"/><path d="M9 11h.01M15 11h.01M9 15h.01M15 15h.01"/><path d="m17 4 2 2 3-3"/></svg>
+                <span>Assign Department</span>
+            </a>
+
+        </nav>
+
+        <div class="rail-bottom">
+            <a href="{% url 'logout' %}" onclick="showLogoutModal(event);" class="rail-link logout logout-btn">
+                <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg>
+                <span>Logout</span>
+            </a>
+        </div>
+    </aside>
+    {% include 'partials/logout_modal.html' %}

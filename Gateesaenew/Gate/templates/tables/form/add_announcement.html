@@ -21,8 +21,10 @@
         button:hover { background: var(--primary-hover); }
         @media (max-width: 640px) { .container { margin: 20px auto; padding: 25px; } }
     </style>
+    {% include 'partials/admin_navigation_styles.html' %}
 </head>
-<body>
+<body class="admin-form-page">
+    {% include 'partials/admin_navigation.html' %}
     {% include 'partials/messages.html' %}
     <main class="container">
         <a href="{% url 'manage_announcements' %}" class="back">&larr; Back to Announcements</a>

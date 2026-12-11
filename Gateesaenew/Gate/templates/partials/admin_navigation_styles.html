@@ -1,0 +1,160 @@
+<style>
+        :root { --admin-rail-width: 72px; }
+        .rail {
+            --admin-rail-surface: #fff;
+            --admin-rail-ink: #17131d;
+            --admin-rail-highlight: #f0e6fa;
+            --admin-rail-muted: #5a5b5f;
+            --admin-rail-border: #e4e4e7;
+            --admin-rail-accent: #6119b5;
+            --admin-rail-display: 'Plus Jakarta Sans', system-ui, sans-serif;
+            font-family: 'DM Sans', system-ui, sans-serif;
+            line-height: 1.5;
+        }
+        .rail, .rail * { box-sizing: border-box; }
+        .rail a { text-decoration: none; }
+        .rail a:focus-visible { outline: 2px solid var(--admin-rail-accent); outline-offset: -2px; }
+        .rail .i { display: block; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+        body.admin-form-page { box-sizing: border-box; padding: 20px 20px 20px calc(20px + var(--admin-rail-width)); }
+        .admin-form-page > .container, .admin-form-page > .card { box-sizing: border-box; min-width: 0; }
+        @media (max-width: 800px) {
+            .rail ~ .main { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+            body.admin-form-page { padding: 20px 14px calc(88px + env(safe-area-inset-bottom)); }
+        }
+        .rail {
+            position: fixed;
+            inset: 0 auto 0 0;
+            z-index: 10;
+            display: flex;
+            width: var(--admin-rail-width);
+            flex-direction: column;
+            padding: 16px 12px;
+            overflow: hidden;
+            border-right: 1px solid var(--admin-rail-border);
+            background: var(--admin-rail-surface);
+            transition: width .2s ease;
+        }
+
+        .rail:hover, .rail:focus-within { width: 244px; background: var(--admin-rail-surface); }
+
+        .rail-brand {
+            display: flex;
+            flex: 0 0 48px;
+            align-items: center;
+            padding: 0 13px;
+            margin-bottom: 12px;
+            color: var(--admin-rail-ink);
+            font-family: var(--admin-rail-display);
+            font-size: 20px;
+            font-weight: 800;
+            letter-spacing: -.02em;
+            white-space: nowrap;
+        }
+
+        .rail-brand span { opacity: 0; transition: opacity .15s ease; }
+        .rail:hover .rail-brand span, .rail:focus-within .rail-brand span { opacity: 1; }
+
+        .rail-nav { display: grid; gap: 2px; overflow-y: auto; scrollbar-width: none; }
+        .rail-nav::-webkit-scrollbar { display: none; }
+
+        .rail-link {
+            display: flex;
+            height: 44px;
+            align-items: center;
+            gap: 14px;
+            padding: 0 13px;
+            border-radius: 12px;
+            color: var(--admin-rail-muted);
+            font-size: 14px;
+            font-weight: 500;
+            white-space: nowrap;
+            transition: background .12s ease, color .12s ease;
+        }
+
+        .rail-link svg { width: 20px; height: 20px; flex: 0 0 20px; }
+        .rail-link span { opacity: 0; transition: opacity .15s ease; }
+        .rail:hover .rail-link span, .rail:focus-within .rail-link span { opacity: 1; }
+        .rail-link:hover { background: var(--admin-rail-highlight); color: var(--admin-rail-ink); }
+
+        .rail-bottom { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--admin-rail-border); }
+        .rail-link span { display: block; line-height: 1.2; text-align: left; }
+        .rail-bottom .rail-link,
+        .rail-bottom a.logout-btn {
+            display: flex;
+            width: 100%;
+            height: 44px;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 14px;
+            margin: 0;
+            padding: 0 13px;
+            text-align: left;
+        }
+        .rail-link.logout:hover { color: var(--admin-rail-accent); }
+
+        .rail-link.active { background: var(--admin-rail-highlight); color: var(--admin-rail-accent); font-weight: 700; }
+
+        @media (max-width: 800px) {
+            .rail,
+            .rail:hover,
+            .rail:focus-within {
+                inset: auto 0 0 0;
+                width: 100%;
+                height: calc(68px + env(safe-area-inset-bottom));
+                flex-direction: row;
+                padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+                overflow: hidden;
+                border-top: 1px solid var(--admin-rail-border);
+                border-right: 0;
+                background: rgba(255, 255, 255, .97);
+                -webkit-backdrop-filter: blur(10px);
+                backdrop-filter: blur(10px);
+            }
+
+            .rail-brand { display: none; }
+
+            .rail-nav {
+                min-width: 0;
+                display: flex;
+                flex: 1;
+                gap: 2px;
+                overflow-x: auto;
+                overflow-y: hidden;
+                scroll-snap-type: x proximity;
+            }
+
+            .rail-bottom { flex: 0 0 auto; margin: 0; padding: 0 0 0 4px; border-top: 0; border-left: 1px solid var(--admin-rail-border); }
+
+            .rail-bottom .rail-link,
+            .rail-bottom a.logout-btn {
+                width: auto;
+                min-width: 74px;
+                height: 56px;
+                flex-direction: column;
+                justify-content: center;
+                gap: 4px;
+                padding: 0 6px;
+                text-align: center;
+            }
+
+            .rail-link span { text-align: center; }
+
+            .rail-link {
+                height: 56px;
+                min-width: 74px;
+                flex-direction: column;
+                justify-content: center;
+                gap: 4px;
+                padding: 0 6px;
+                font-size: 11px;
+                text-align: center;
+                scroll-snap-align: start;
+            }
+
+            .rail-link span, .rail:hover .rail-link span, .rail:focus-within .rail-link span { opacity: 1; }
+
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .rail, .rail span { transition: none; }
+        }
+</style>

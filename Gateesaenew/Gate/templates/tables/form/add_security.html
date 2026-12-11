@@ -114,9 +114,11 @@
         }
     </script>
     <link rel="shortcut icon" href="{% static 'favicon.png' %}">
+    {% include 'partials/admin_navigation_styles.html' %}
 </head>
 
-<body>
+<body class="admin-form-page">
+    {% include 'partials/admin_navigation.html' %}
 <!-- Django Messages Toast -->
 {% include 'partials/messages.html' %}
 

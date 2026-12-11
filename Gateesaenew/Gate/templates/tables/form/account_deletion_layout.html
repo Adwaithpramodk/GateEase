@@ -1,0 +1,85 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="robots" content="noindex">
+    <meta name="theme-color" content="#f7f5fb">
+    <title>{% block title %}GateEase{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
+    <link rel="icon" href="{% static 'favicon.png' %}">
+    <style>
+        :root {
+            --bg: #f7f5fb;
+            --surface: #fff;
+            --soft: #f0e6fa;
+            --line: #e4e4e7;
+            --ink: #000;
+            --muted: #5a5b5f;
+            --dim: #71717a;
+            --purple: #7622d7;
+            --purple-dark: #6119b5;
+            --green-soft: #dcfce7;
+            --red: #b42318;
+            --red-soft: #fff1f0;
+            --font: 'DM Sans', sans-serif;
+            --display: 'Plus Jakarta Sans', sans-serif;
+        }
+        * { box-sizing: border-box; }
+        html { -webkit-text-size-adjust: 100%; }
+        body { min-height: 100vh; margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 var(--font); }
+        a { color: inherit; text-decoration: none; }
+        button, input { font: inherit; }
+        button { cursor: pointer; }
+        :focus-visible { outline: 2px solid var(--purple); outline-offset: 3px; }
+        .i { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+
+        .main { min-height: 100vh; margin-left: var(--admin-rail-width); padding: 34px 6vw 70px; }
+        .crumbs { display: flex; align-items: center; gap: 8px; margin-bottom: 22px; color: var(--dim); font-size: 13px; }
+        .crumbs a:hover { color: var(--purple); }
+        .crumbs .i { width: 14px; height: 14px; }
+        .topbar { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; padding-bottom: 25px; border-bottom: 1px solid var(--line); }
+        h1 { margin: 0; font: 800 clamp(2rem, 4vw, 3.6rem)/1.05 var(--display); letter-spacing: -.055em; }
+        .intro { max-width: 600px; margin: 10px 0 0; color: var(--muted); font-size: 15px; }
+        .directory { overflow: hidden; border: 1px solid var(--line); border-radius: 17px; background: var(--surface); box-shadow: 0 10px 28px rgba(24,16,39,.05); }
+        .directory-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 21px 24px; border-bottom: 1px solid var(--line); background: linear-gradient(110deg, var(--soft), #fff 75%); }
+        .directory-head h2 { margin: 0; font: 800 18px var(--display); letter-spacing: -.03em; }
+        .directory-head p { margin: 4px 0 0; color: var(--dim); font-size: 13px; }
+        .total { color: var(--muted); font-size: 13px; font-weight: 600; }
+        .total strong { color: var(--purple); font: 800 20px var(--display); }
+        th, td { padding: 15px 18px; text-align: left; }
+        th { color: var(--dim); font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+        td { border-top: 1px solid #f0eef2; color: var(--muted); vertical-align: middle; }
+        tbody tr:hover { background: #fcfaff; }
+        .student-name { color: var(--ink); font-weight: 700; }
+        .student-email, .secondary { display: block; margin-top: 2px; color: var(--dim); font-size: 12px; }
+        .pagination { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 24px; border-top: 1px solid var(--line); color: var(--dim); font-size: 13px; }
+        .page-links { display: flex; align-items: center; gap: 7px; }
+        .page-link, .current-page { display: inline-grid; min-width: 34px; height: 32px; place-items: center; padding: 0 9px; border: 1px solid var(--line); border-radius: 7px; color: var(--muted); font-size: 12px; font-weight: 600; }
+        .page-link:hover { border-color: var(--purple); color: var(--purple); }
+        .current-page { border-color: var(--purple); background: var(--purple); color: #fff; }
+        .empty { padding: 60px 24px; text-align: center; color: var(--dim); font-size: 14px; }
+        .button { display: inline-flex; min-height: 42px; align-items: center; justify-content: center; padding: 8px 15px; border: 1px solid transparent; border-radius: 9px; font-size: 13px; font-weight: 700; }
+        .button.primary { background: var(--purple); color: #fff; }
+        .button.primary:hover { background: var(--purple-dark); }
+        .button.secondary-action { background: var(--soft); color: var(--purple-dark); }
+        .button.secondary-action:hover { background: #e6d5fe; }
+        .crumbs .i { flex: 0 0 14px; }
+        @media (max-width: 800px) {
+
+            .main { margin-left: 0; padding: 22px 14px calc(86px + env(safe-area-inset-bottom)); }
+            .topbar { align-items: flex-start; flex-direction: column; gap: 14px; padding-bottom: 22px; }
+            .directory-head { padding: 19px; }
+            .pagination { flex-wrap: wrap; padding: 15px 19px; }
+        }
+    </style>
+    {% block page_styles %}{% endblock %}
+    {% block navigation_styles %}{% endblock %}
+</head>
+<body>
+    {% block page_content %}{% endblock %}
+</body>
+</html>

@@ -7,10 +7,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Verify Students | GateEase</title>
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-
     <style>
         :root {
             --primary: #5E3FEF;
@@ -57,8 +53,6 @@
             margin: 0;
             background: var(--bg-app);
             color: var(--ink);
-            font-family: 'Nunito', system-ui, sans-serif;
-            font-size: 14px;
             -webkit-font-smoothing: antialiased;
         }
 
@@ -272,10 +266,6 @@
 
         h1 {
             margin: 0;
-            font-size: clamp(25px, 3vw, 32px);
-            font-weight: 800;
-            letter-spacing: -1.1px;
-            line-height: 1.25;
         }
 
         .page-subtitle {
@@ -999,10 +989,6 @@
                 margin-bottom: 22px;
             }
 
-            h1 {
-                font-size: 26px;
-            }
-
             .student-count {
                 padding: 8px;
                 font-size: 11px;
@@ -1122,6 +1108,7 @@
             }
         }
     </style>
+    {% include 'partials/mentor_typography.html' %}
 </head>
 
 <body>
@@ -1251,7 +1238,7 @@
                     <span>Verify Students</span>
                 </div>
 
-                <h1>Verify Students</h1>
+                <h1 class="mentor-heading">Verify Students</h1>
 
                 <p class="page-subtitle">
                     Managing students for {{ class_names }}
@@ -1355,7 +1342,9 @@
                                         {{ i.name|default:"Unnamed Student" }}
                                     </h3>
 
-                                    {% if i.LOGINID.usertype == 'Student' %}
+                                    {% if not i.LOGINID_id %}
+                                        <span class="status-badge status-pending">No linked login</span>
+                                    {% elif i.LOGINID.usertype == 'Student' %}
                                         <span class="status-badge status-verified">
                                             
                                             Verified
@@ -1406,7 +1395,7 @@
                             <!-- Actions -->
                             <div class="student-actions">
 
-                                {% if i.LOGINID.usertype == 'Student' %}
+                                {% if i.LOGINID_id and i.LOGINID.usertype == 'Student' %}
 
                                     <!-- Verified: Reject -->
                                     <form method="POST"
@@ -1425,52 +1414,7 @@
                                         </button>
                                     </form>
 
-                                    <!-- Verified: Edit -->
-                                    <button type="button"
-                                       class="icon-btn edit edit-trigger"
-                                       data-edit-url="{% url 'edit_student' i.id %}"
-                                       data-name="{{ i.name }}"
-                                       data-email="{{ i.email }}"
-                                       data-phone="{{ i.phone }}"
-                                       data-admn-no="{{ i.admn_no }}"
-                                       data-class-id="{{ i.classs.id }}"
-                                       title="Edit student"
-                                       aria-label="Edit {{ i.name }}">
-                                        <svg viewBox="0 0 24 24" aria-hidden="true">
-                                            <path d="M12 20h9"/>
-                                            <path d="m16.5 3.5 4 4L10 18l-5 1 1-5z"/>
-                                            <path d="m14.5 5.5 4 4"/>
-                                        </svg>
-                                    </button>
-
-                                    <!-- Verified: Upload or replace photo -->
-                                    <form method="POST"
-                                          action="{% url 'UploadImage' i.id %}"
-                                          enctype="multipart/form-data"
-                                          class="action-form upload-form">
-                                        {% csrf_token %}
-
-                                        <input
-                                            type="file"
-                                            class="upload-input"
-                                            name="image"
-                                            accept="image/*"
-                                            required
-                                            aria-label="Choose a photo for {{ i.name }}"
-                                        >
-
-                                        <button type="button"
-                                                class="icon-btn upload upload-trigger"
-                                                title="Upload student photo"
-                                                aria-label="Upload photo for {{ i.name }}">
-                                            <svg viewBox="0 0 24 24" aria-hidden="true">
-                                                <rect x="3" y="3" width="18" height="18" rx="3"/>
-                                                <path d="M12 16V8m-3 3 3-3 3 3"/>
-                                            </svg>
-                                        </button>
-                                    </form>
-
-                                {% elif i.LOGINID.usertype == 'Rejected' %}
+                                {% elif i.LOGINID_id and i.LOGINID.usertype == 'Rejected' %}
 
                                     <!-- Rejected: Accept -->
                                     <form method="POST"
@@ -1490,25 +1434,7 @@
                                         </button>
                                     </form>
 
-                                    <!-- Rejected: Edit -->
-                                    <button type="button"
-                                       class="icon-btn edit edit-trigger"
-                                       data-edit-url="{% url 'edit_student' i.id %}"
-                                       data-name="{{ i.name }}"
-                                       data-email="{{ i.email }}"
-                                       data-phone="{{ i.phone }}"
-                                       data-admn-no="{{ i.admn_no }}"
-                                       data-class-id="{{ i.classs.id }}"
-                                       title="Edit student"
-                                       aria-label="Edit {{ i.name }}">
-                                        <svg viewBox="0 0 24 24" aria-hidden="true">
-                                            <path d="M12 20h9"/>
-                                            <path d="m16.5 3.5 4 4L10 18l-5 1 1-5z"/>
-                                            <path d="m14.5 5.5 4 4"/>
-                                        </svg>
-                                    </button>
-
-                                {% else %}
+                                {% elif i.LOGINID_id %}
 
                                     <!-- Pending: Accept -->
                                     <form method="POST"
@@ -1545,28 +1471,52 @@
                                         </button>
                                     </form>
 
-                                    <!-- Pending: Edit -->
-                                    <button type="button"
-                                       class="icon-btn edit edit-trigger"
-                                       data-edit-url="{% url 'edit_student' i.id %}"
-                                       data-name="{{ i.name }}"
-                                       data-email="{{ i.email }}"
-                                       data-phone="{{ i.phone }}"
-                                       data-admn-no="{{ i.admn_no }}"
-                                       data-class-id="{{ i.classs.id }}"
-                                       title="Edit student"
-                                       aria-label="Edit {{ i.name }}">
-                                        <svg viewBox="0 0 24 24" aria-hidden="true">
-                                            <path d="M12 20h9"/>
-                                            <path d="m16.5 3.5 4 4L10 18l-5 1 1-5z"/>
-                                            <path d="m14.5 5.5 4 4"/>
-                                        </svg>
-                                    </button>
-
                                 {% endif %}
 
-                                <!-- Delete: available for all statuses -->
+                                <button type="button"
+                                   class="icon-btn edit edit-trigger"
+                                   data-edit-url="{% url 'edit_student' i.id %}"
+                                   data-name="{{ i.name }}"
+                                   data-email="{{ i.email }}"
+                                   data-phone="{{ i.phone }}"
+                                   data-admn-no="{{ i.admn_no }}"
+                                   data-class-id="{{ i.classs.id }}"
+                                   title="Edit student"
+                                   aria-label="Edit {{ i.name }}">
+                                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                                        <path d="M12 20h9"/>
+                                        <path d="m16.5 3.5 4 4L10 18l-5 1 1-5z"/>
+                                        <path d="m14.5 5.5 4 4"/>
+                                    </svg>
+                                </button>
 
+                                {% if i.LOGINID.usertype == 'Student' %}
+                                    <form method="POST"
+                                          action="{% url 'UploadImage' i.id %}"
+                                          enctype="multipart/form-data"
+                                          class="action-form upload-form">
+                                        {% csrf_token %}
+
+                                        <input
+                                            type="file"
+                                            class="upload-input"
+                                            name="image"
+                                            accept="image/*"
+                                            required
+                                            aria-label="Choose a photo for {{ i.name }}"
+                                        >
+
+                                        <button type="button"
+                                                class="icon-btn upload upload-trigger"
+                                                title="Upload student photo"
+                                                aria-label="Upload photo for {{ i.name }}">
+                                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                                <rect x="3" y="3" width="18" height="18" rx="3"/>
+                                                <path d="M12 16V8m-3 3 3-3 3 3"/>
+                                            </svg>
+                                        </button>
+                                    </form>
+                                {% endif %}
                             </div>
                         </article>
 

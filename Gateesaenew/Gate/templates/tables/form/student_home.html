@@ -879,7 +879,7 @@
                             </div>
 
                             {% if current_pass.approval_expired %}
-                                <p>Mentor did not approve before the requested exit time.</p>
+                                <p>Your mentor did not approve this pass before the approval deadline.</p>
                             {% endif %}
                             <div class="route">
                                 <div class="route-point">
@@ -974,7 +974,7 @@
                                 <span class="recent-title">Exit pass request</span>
                                 {% if pass.approval_expired %}
                                 <span class="status-chip status-empty">Expired</span>
-                                <span class="recent-time">Mentor did not approve before the requested exit time.</span>
+                                <span class="recent-time">Your mentor did not approve this pass before the approval deadline.</span>
                                 {% endif %}
                                 <span class="recent-time" style="display:block">
                                     {{ pass.created_at|date:"M d, Y · h:i A" }}

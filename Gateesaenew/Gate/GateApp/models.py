@@ -1,4 +1,4 @@
-from datetime import datetime as _datetime
+from datetime import datetime as _datetime, time as _time
 from django.utils import timezone
 from django.core.exceptions import ValidationError
 from django.db import models
@@ -6,6 +6,10 @@ from django.db.models.functions import Lower
 from io import BytesIO
 from PIL import Image, UnidentifiedImageError
 from django.core.files import File
+
+
+PASS_APPROVAL_CUTOFF = _time(15, 40)
+
 
 def compress_image(image, quality=70, max_size=(800, 800)):
     if not image:
@@ -208,7 +212,10 @@ class mentortable(models.Model):
 
 def approval_window_filter(now=None):
     local_now = timezone.localtime(now)
-    return models.Q(created_at__date=local_now.date(), time__gt=local_now.time())
+    local_time = local_now.time()
+    if local_time >= PASS_APPROVAL_CUTOFF:
+        return models.Q(pk__in=[])
+    return models.Q(created_at__date=local_now.date(), time__gt=local_time)
 
 
 class exitpasstable(models.Model):
@@ -231,7 +238,8 @@ class exitpasstable(models.Model):
         if self.created_at is None or self.time is None:
             return None
         date = timezone.localtime(self.created_at).date()
-        return timezone.make_aware(_datetime.combine(date, self.time))
+        deadline = min(self.time, PASS_APPROVAL_CUTOFF)
+        return timezone.make_aware(_datetime.combine(date, deadline))
 
     @property
     def approval_expired(self):

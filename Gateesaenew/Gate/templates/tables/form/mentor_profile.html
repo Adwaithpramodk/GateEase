@@ -8,7 +8,6 @@
     <meta name="theme-color" content="#fcfcfc">
     <title>GateEase | Update Profile</title>
     <link rel="shortcut icon" href="{% static 'favicon.png' %}">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <style>
         :root {
@@ -37,11 +36,8 @@
             margin: 0;
             background: var(--bg);
             color: var(--text);
-            font-family: 'Inter', sans-serif;
             -webkit-font-smoothing: antialiased;
         }
-
-        body, button, input { font-family: 'Inter', sans-serif; }
 
         a { color: inherit; text-decoration: none; }
 
@@ -315,9 +311,6 @@
         .page-heading h1 {
             margin: 0;
             color: var(--text);
-            font-size: clamp(25px, 3vw, 32px);
-            font-weight: 800;
-            letter-spacing: -1.1px;
         }
 
         .page-subtitle {
@@ -763,8 +756,6 @@
 
             .page-heading { margin-bottom: 21px; }
 
-            .page-heading h1 { font-size: 27px; }
-
             .page-subtitle { font-size: 12px; }
 
             .panel-heading { padding: 18px; }
@@ -787,6 +778,7 @@
             }
         }
     </style>
+    {% include 'partials/mentor_typography.html' %}
 </head>
 
 <body>
@@ -936,7 +928,7 @@
                             <span class="eyebrow-dot"></span>
                             Account Settings
                         </div>
-                        <h1>Update Profile</h1>
+                        <h1 class="mentor-heading">Update Profile</h1>
                         <p class="page-subtitle">
                             View your mentor details and update your contact information
                             or profile photo.

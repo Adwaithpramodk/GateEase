@@ -1,5 +1,5 @@
 const mentorApprovalExpiredMessage =
-    'Mentor did not approve before the requested exit time.';
+    'Your mentor did not approve this pass before the approval deadline.';
 
 DateTime? passApprovalDeadline(dynamic pass) {
   final raw = pass['approval_deadline'];

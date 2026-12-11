@@ -31,9 +31,9 @@ logger = logging.getLogger(__name__)
 security_log = logging.getLogger('GateApp.security')
 
 
-def mentor_approval_window_open():
-    current_time = timezone.localtime().time()
-    return datetime.time(10, 0) <= current_time <= datetime.time(15, 40)
+def mentor_approval_window_open(now=None):
+    current_time = timezone.localtime(now).time()
+    return datetime.time(10, 0) <= current_time < PASS_APPROVAL_CUTOFF
 
 
 def pass_expired(exit_pass, now=None):
@@ -48,6 +48,15 @@ def pass_expired(exit_pass, now=None):
         timezone.get_current_timezone(),
     )
     return now >= exit_datetime + datetime.timedelta(minutes=15)
+
+
+def pending_group_passes():
+    now = timezone.localtime()
+    passes = exitpasstable.objects.filter(
+        created_at__date=now.date(), is_group_pass=True,
+        mentor_status='approved', security_status='pending',
+    ).select_related('student_id', 'mentor_id', 'student_id__classs')
+    return (exit_pass for exit_pass in passes if not pass_expired(exit_pass, now=now))
 
 
 def next_approval_refresh(passes):
@@ -98,8 +107,6 @@ def submit_individual_pass(student, reason, requested_time, now):
 
 
 def create_group_passes(mentor, student_ids, reason):
-    if not mentor_approval_window_open():
-        raise ValueError('Group pass approvals are only allowed between 10:00 AM and 3:40 PM.')
     if not isinstance(student_ids, list) or not 1 <= len(student_ids) <= 500:
         raise ValueError('Select between 1 and 500 students.')
     if any(type(value) not in (int, str) or not str(value).isascii()
@@ -116,6 +123,8 @@ def create_group_passes(mentor, student_ids, reason):
         if len(students) != len(ids):
             raise ValueError('Select verified students from your assigned classes.')
         now = timezone.localtime()
+        if not mentor_approval_window_open(now):
+            raise ValueError('Group pass approvals are only allowed between 10:00 AM and 3:40 PM.')
         exitpasstable.objects.bulk_create([
             exitpasstable(
                 student_id=student, mentor_id=mentor, reason=reason.strip(), time=now.time(),
@@ -2783,20 +2792,10 @@ class SecurityGroupPassListAPI(JWTAuthMixin, APIView):
     def get(self, request):
         if request.auth.get('usertype') != 'security':
             return Response({'error': 'Forbidden'}, status=403)
-        today = timezone.localtime().date()
-
-        passes = exitpasstable.objects.filter(
-            created_at__date=today,
-            is_group_pass=True,
-            security_status='pending',
-            mentor_status='approved'
-        ).select_related('student_id', 'mentor_id', 'student_id__classs')
-
-
         from collections import defaultdict
         groups = defaultdict(list)
 
-        for p in passes:
+        for p in pending_group_passes():
             # Group by mentor and approved_at (batch timestamp)
             key = (p.mentor_id, p.approved_at)
             groups[key].append(p)
@@ -3198,18 +3197,10 @@ class VerifyStudentMentor(MentorRequiredMixin, View):
 
 class SecurityGroupPass(SecurityRequiredMixin, View):
     def get(self, request):
-        today = timezone.localtime().date()
-        passes = exitpasstable.objects.filter(
-            created_at__date=today,
-            is_group_pass=True,
-            security_status='pending',
-            mentor_status='approved'
-        ).select_related('student_id', 'mentor_id', 'student_id__classs')
-
         from collections import defaultdict
         groups = defaultdict(list)
 
-        for p in passes:
+        for p in pending_group_passes():
             key = (p.mentor_id, p.approved_at)
             groups[key].append(p)
 

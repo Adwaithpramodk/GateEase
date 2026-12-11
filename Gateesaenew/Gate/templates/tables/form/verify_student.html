@@ -184,7 +184,9 @@
                                         data-phone="{{ i.phone }}"
                                         data-admn-no="{{ i.admn_no }}"
                                         data-class-id="{{ i.classs.id }}">Edit</button>
-                                    {% if i.LOGINID.usertype == 'Rejected' %}
+                                    {% if not i.LOGINID_id %}
+                                        <span class="secondary">No linked login</span>
+                                    {% elif i.LOGINID.usertype == 'Rejected' %}
                                         <form method="post" action="{% url 'accept_student' i.LOGINID.id %}">{% csrf_token %}<button class="action accept" type="submit">Accept</button></form>
                                     {% elif i.LOGINID.usertype == 'Student' %}
                                         <form method="post" action="{% url 'reject_student' i.LOGINID.id %}">{% csrf_token %}<button class="action reject" type="submit">Reject</button></form>

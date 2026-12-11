@@ -7,9 +7,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Class Analytics | GateEase</title>
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="shortcut icon" href="{% static 'favicon.png' %}">
 
     <style>
@@ -49,8 +46,6 @@
             margin: 0;
             background: var(--bg-app);
             color: var(--ink);
-            font-family: 'Nunito', system-ui, sans-serif;
-            font-size: 14px;
             -webkit-font-smoothing: antialiased;
         }
 
@@ -264,10 +259,6 @@
 
         h1 {
             margin: 0;
-            font-size: clamp(25px, 3vw, 32px);
-            font-weight: 800;
-            letter-spacing: -1px;
-            line-height: 1.25;
         }
 
         .page-subtitle {
@@ -978,6 +969,7 @@
             }
         }
     </style>
+    {% include 'partials/mentor_typography.html' %}
 </head>
 
 <body>
@@ -1102,7 +1094,7 @@
             <section class="page-heading">
                 <div>
                     <p class="eyebrow">Reports and insights</p>
-                    <h1>Class Analytics</h1>
+                    <h1 class="mentor-heading">Class Analytics</h1>
                     <p class="page-subtitle">
                         Monitor exit-pass activity and review pass history for your assigned students.
                     </p>

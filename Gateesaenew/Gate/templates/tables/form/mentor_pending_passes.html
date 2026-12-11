@@ -8,7 +8,6 @@
     <title>Pending Approvals | GateEase</title>
 
     <link rel="shortcut icon" href="{% static 'favicon.png' %}">
-    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 
     <style>
         :root {
@@ -54,7 +53,6 @@
         }
 
         body {
-            font-family: 'Nunito', 'Nunito Sans', 'Inter', system-ui, sans-serif;
             background: var(--bg-soft);
             color: var(--ink);
             min-height: 100vh;
@@ -363,10 +361,6 @@
 
         .page-heading h1 {
             color: var(--ink);
-            font-size: clamp(25px, 3vw, 32px);
-            font-weight: 900;
-            line-height: 1.2;
-            letter-spacing: -1px;
         }
 
         .page-heading p {
@@ -779,10 +773,6 @@
                 margin-bottom: 21px;
             }
 
-            .page-heading h1 {
-                font-size: 27px;
-            }
-
             .page-heading p {
                 font-size: 13px;
             }
@@ -838,6 +828,7 @@
             }
         }
     </style>
+    {% include 'partials/mentor_typography.html' %}
 </head>
 
 <body>
@@ -1022,7 +1013,7 @@
                             Pass management
                         </div>
 
-                        <h1>Pending Approvals</h1>
+                        <h1 class="mentor-heading">Pending Approvals</h1>
 
                         <p>
                             Review exit pass requests submitted by your students

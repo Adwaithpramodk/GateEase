@@ -14,12 +14,6 @@
 
     <title>Create Group Pass | GateEase</title>
 
-    <link rel="preconnect" href="https\://fonts.googleapis.com">
-
-    <link rel="preconnect" href="https\://fonts.gstatic.com" crossorigin>
-
-    <link href="https\://fonts.googleapis.com/css2?family=Nunito:wght\@400;500;600;700;800&display=swap" rel="stylesheet">
-
     <link rel="shortcut icon" href="{% static 'favicon.png' %}">
 
     <style>
@@ -87,10 +81,6 @@
             background: var(--bg-app);
 
             color: var(--ink);
-
-            font-family: 'Nunito', system-ui, sans-serif;
-
-            font-size: 14px;
 
             -webkit-font-smoothing: antialiased;
 
@@ -471,14 +461,6 @@
         h1 {
 
             margin: 0;
-
-            font-size: clamp(25px, 3vw, 32px);
-
-            font-weight: 800;
-
-            letter-spacing: -1px;
-
-            line-height: 1.25;
 
         }
 
@@ -1368,12 +1350,6 @@
 
             }
 
-            h1 {
-
-                font-size: 27px;
-
-            }
-
             .class-chip {
 
                 max-width: 100%;
@@ -1776,6 +1752,7 @@
 
     </style>
 
+    {% include 'partials/mentor_typography.html' %}
 </head>
 
 <body>
@@ -1885,7 +1862,7 @@
 
                 <div>
 
-                    <h1>Create Group Pass</h1>
+                    <h1 class="mentor-heading">Create Group Pass</h1>
 
                     <p class="page-subtitle">
 

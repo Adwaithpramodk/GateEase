@@ -6,7 +6,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Edit Student</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    {% if back_url == 'verify_student' %}
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    {% endif %}
     <style>
         :root {
             --primary: #6366f1;
@@ -20,7 +22,6 @@
             margin: 0;
             padding: 0;
             background-color: var(--bg-body);
-            font-family: 'Inter', sans-serif;
             color: var(--text-dark);
             display: flex;
             justify-content: center;
@@ -123,7 +124,12 @@
         }
     </script>
     <link rel="shortcut icon" href="{% static 'favicon.png' %}">
-    {% if back_url == 'verify_student' %}{% include 'partials/admin_navigation_styles.html' %}{% endif %}
+    {% if back_url == 'verify_student' %}
+        <style>body { font-family: 'Inter', sans-serif; }</style>
+        {% include 'partials/admin_navigation_styles.html' %}
+    {% else %}
+        {% include 'partials/mentor_typography.html' %}
+    {% endif %}
 </head>
 
 <body{% if back_url == 'verify_student' %} class="admin-form-page"{% endif %}>
@@ -132,7 +138,7 @@
 {% include 'partials/messages.html' %}
 
     <div class="card">
-        <h2>Edit Student Details</h2>
+        <h2{% if back_url != 'verify_student' %} class="mentor-heading"{% endif %}>Edit Student Details</h2>
         <form method="post">
             {% csrf_token %}
 

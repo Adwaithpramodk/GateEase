@@ -1218,6 +1218,7 @@
                                           id="form-{{ pass.id }}"
                                           onsubmit="return validateRevokeForm(event, this)">
                                         {% csrf_token %}
+                                        <input type="hidden" name="action" value="revoke">
                                         <input type="hidden" name="pass_id"
                                                value="{{ pass.id }}">
 
@@ -1258,8 +1259,6 @@
                                                 </button>
 
                                                 <button type="submit"
-                                                        name="action"
-                                                        value="revoke"
                                                         class="confirm-button">
                                                     Confirm Revoke
                                                 </button>

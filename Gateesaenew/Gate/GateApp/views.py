@@ -1075,16 +1075,18 @@ class MentorApprovedPasses(MentorRequiredMixin, View):
 
     def post(self, request):
         user_id = request.jwt_user_id or request.session.get('user_id')
-        if request.POST.get('action') == 'revoke':
-            try:
-                pass_id = request.POST.get('pass_id', '')
-                if not (pass_id.isascii() and pass_id.isdigit() and len(pass_id) <= 18):
-                    raise ValidationError('Invalid pass.')
-                revoke_mentor_pass(user_id, int(pass_id), request.POST.get('revoke_reason'))
-            except ValidationError as exc:
-                messages.error(request, exc.messages[0])
-            else:
-                messages.success(request, 'Pass revoked successfully.')
+        if request.POST.get('action') != 'revoke':
+            messages.error(request, 'The revoke request was incomplete. Please try again.')
+            return redirect('MentorApprovedPasses')
+        try:
+            pass_id = request.POST.get('pass_id', '')
+            if not (pass_id.isascii() and pass_id.isdigit() and len(pass_id) <= 18):
+                raise ValidationError('Invalid pass.')
+            revoke_mentor_pass(user_id, int(pass_id), request.POST.get('revoke_reason'))
+        except ValidationError as exc:
+            messages.error(request, exc.messages[0])
+        else:
+            messages.success(request, 'Pass revoked successfully.')
         return redirect('MentorApprovedPasses')
 
 

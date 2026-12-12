@@ -880,6 +880,8 @@
 
                             {% if current_pass.approval_expired %}
                                 <p>Your mentor did not approve this pass before the approval deadline.</p>
+                            {% elif current_pass.mentor_status == 'revoked' and current_pass.reject_reason %}
+                                <p><strong>Reason for revocation</strong> · {{ current_pass.reject_reason }}</p>
                             {% endif %}
                             <div class="route">
                                 <div class="route-point">
@@ -975,6 +977,8 @@
                                 {% if pass.approval_expired %}
                                 <span class="status-chip status-empty">Expired</span>
                                 <span class="recent-time">Your mentor did not approve this pass before the approval deadline.</span>
+                                {% elif pass.mentor_status == 'revoked' %}
+                                <span class="status-chip status-empty">Revoked</span>
                                 {% endif %}
                                 <span class="recent-time" style="display:block">
                                     {{ pass.created_at|date:"M d, Y · h:i A" }}
